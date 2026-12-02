@@ -39,13 +39,11 @@
     while ((node = walker.nextNode())) fixText(node);
   }
 
-  // Keep the shared infrastructure selector adjacent to the accessibility modes.
-  function emphasizeInfrastructure() {
+  function placeInfrastructureOnMap() {
     const control = document.getElementById('categoryControl');
-    const walking = document.querySelector('#modeButtons [data-mode="time_delta"]');
-    const group = walking && walking.closest('.modeGroup');
-    if (!control || !group) return;
-    if (group.nextElementSibling !== control) group.after(control);
+    const toolbar = document.querySelector('#map > .tools');
+    if (!control || !toolbar) return;
+    toolbar.appendChild(control);
     const label = control.querySelector('label');
     if (label) label.htmlFor = 'category';
     if (document.getElementById('infrastructure-control-style')) return;
@@ -54,13 +52,20 @@
     style.textContent = `
       #categoryControl {
         box-sizing: border-box;
-        margin: 0 0 13px !important;
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 0;
+        width: min(230px, calc(100vw - 56px));
+        margin: 0 !important;
         padding: 10px 9px 11px !important;
         background: #faeded !important;
         border: 1px solid #cc3131 !important;
         border-left: 3px solid #cc3131 !important;
         border-radius: 0 !important;
         min-width: 0;
+      }
+      #map:not(#mapLayout #map) #categoryControl {
+        display: none !important;
       }
       #categoryControl label.title {
         display: block;
@@ -91,7 +96,7 @@
     document.head.appendChild(style);
   }
   function start() {
-    emphasizeInfrastructure();
+    placeInfrastructureOnMap();
     fixTree(document.documentElement);
     new MutationObserver(records => {
       for (const record of records) {
