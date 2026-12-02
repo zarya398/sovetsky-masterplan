@@ -516,7 +516,60 @@ document.addEventListener('keydown',e=>{if(page.hidden||viewer.hidden||e.altKey|
     let node;
     while ((node = walker.nextNode())) fixText(node);
   }
+
+  // Keep the shared infrastructure selector adjacent to the accessibility modes.
+  function emphasizeInfrastructure() {
+    const control = document.getElementById('categoryControl');
+    const walking = document.querySelector('#modeButtons [data-mode="time_delta"]');
+    const group = walking && walking.closest('.modeGroup');
+    if (!control || !group) return;
+    if (group.nextElementSibling !== control) group.after(control);
+    const label = control.querySelector('label');
+    if (label) label.htmlFor = 'category';
+    if (document.getElementById('infrastructure-control-style')) return;
+    const style = document.createElement('style');
+    style.id = 'infrastructure-control-style';
+    style.textContent = `
+      #categoryControl {
+        box-sizing: border-box;
+        margin: 0 0 13px !important;
+        padding: 10px 9px 11px !important;
+        background: #faeded !important;
+        border: 1px solid #cc3131 !important;
+        border-left: 3px solid #cc3131 !important;
+        border-radius: 0 !important;
+        min-width: 0;
+      }
+      #categoryControl label.title {
+        display: block;
+        margin: 0 0 7px !important;
+        color: #a52a2a !important;
+        font-size: 13px !important;
+        font-weight: 700 !important;
+        line-height: 1.3;
+      }
+      #categoryControl #category {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        min-height: 38px;
+        padding: 8px 7px !important;
+        background: #fff !important;
+        color: #292929 !important;
+        border: 1px solid #cc3131 !important;
+        border-radius: 0 !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+      }
+      #categoryControl #category:focus-visible {
+        outline: 2px solid #a52a2a;
+        outline-offset: 2px;
+      }
+    `;
+    document.head.appendChild(style);
+  }
   function start() {
+    emphasizeInfrastructure();
     fixTree(document.documentElement);
     new MutationObserver(records => {
       for (const record of records) {
