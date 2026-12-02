@@ -475,4 +475,32 @@ $('presentationsTab').onclick=()=>{showDocumentation(false);hideTip();$('mapPage
 $('presGrid').innerHTML=PRESENTATION_DECKS.map((d,i)=>`<article class="presCard"><img class="presCover" src="${d.slides[0]}" alt="Обложка: ${safe(d.title)}" data-pres-open="${i}"><div class="presBody"><div class="presMeta">${d.slides.length} слайдов / PDF</div><h3>${safe(d.title)}</h3><p>${safe(d.desc)}</p><div class="presActions"><button type="button" data-pres-open="${i}">Смотреть презентацию</button><a class="presLink" href="${d.pdf}" target="_blank" rel="noopener">Открыть PDF ↗</a></div></div></article>`).join('');
 $('presGrid').addEventListener('click',e=>{const b=e.target.closest('[data-pres-open]');if(b)openDeck(+b.dataset.presOpen)});$('presBack').onclick=closeDeck;$('presPrev').onclick=()=>move(si-1);$('presNext').onclick=()=>move(si+1);$('presSelect').onchange=e=>move(+e.target.value);
 $('presFull').onclick=async()=>{if(document.fullscreenElement===frame||frame.classList.contains('presExpanded')){exitFull();return}try{await frame.requestFullscreen()}catch(e){frame.classList.add('presExpanded')}$('presFull').textContent='Выйти из полноэкранного режима'};document.addEventListener('fullscreenchange',()=>{$('presFull').textContent=document.fullscreenElement===frame?'Выйти из полноэкранного режима':'На весь экран'});
-document.addEventListener('keydown',e=>{if(page.hidden||viewer.hidden||e.altKey||e.ctrlKey||e.metaKey||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();move(si+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();move(si-1)}else if(e.key==='Home'){e.preventDefault();move(0)}else if(e.key==='End'){e.preventDefault();move(deck().slides.length-1)}else if(e.key==='Escape'&&frame.classList.contains('presExpanded'))exitFull()});})();</script></body></html>
+document.addEventListener('keydown',e=>{if(page.hidden||viewer.hidden||e.altKey||e.ctrlKey||e.metaKey||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();move(si+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();move(si-1)}else if(e.key==='Home'){e.preventDefault();move(0)}else if(e.key==='End'){e.preventDefault();move(deck().slides.length-1)}else if(e.key==='Escape'&&frame.classList.contains('presExpanded'))exitFull()});})();</script><script id="sovetsky-typography">
+/* Sovetsky UI typography: join Russian prepositions to the preceding word. */
+(() => {
+  'use strict';
+  const skip = 'script,style,pre,code,textarea,input,svg,[contenteditable=true]';
+  const preps = 'из-за|из-под|в|во|на|к|ко|с|со|у|о|об|обо|от|ото|до|за|из|изо|по|под|подо|над|надо|при|про|без|безо|для|через|чрез|между|меж|перед|передо|после|около|вокруг|вдоль|вне|внутри|среди|сквозь|ради|кроме|против|возле|мимо|вместо|согласно|благодаря|вопреки|навстречу|относительно|насч[её]т|вследствие|ввиду|посредством';
+  const pattern = new RegExp('(?<=\\S)[ \\t]+(?=(?:' + preps + ')(?![\\p{L}\\p{N}_-]))', 'giu');
+  function fixText(node) {
+    if (!node.parentElement || node.parentElement.closest(skip)) return;
+    const text = node.nodeValue;
+    const fixed = text.replace(pattern, '\u00A0');
+    if (fixed !== text) node.nodeValue = fixed;
+  }
+  function fixTree(root) {
+    if (root.nodeType === Node.TEXT_NODE) { fixText(root); return; }
+    if (root.nodeType !== Node.ELEMENT_NODE || root.closest(skip)) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) fixText(node);
+  }
+  fixTree(document.body);
+  new MutationObserver(records => {
+    for (const record of records) {
+      if (record.type === 'characterData') fixText(record.target);
+      else for (const node of record.addedNodes) fixTree(node);
+    }
+  }).observe(document.body, {subtree: true, childList: true, characterData: true});
+})();
+</script></body></html>
