@@ -30,6 +30,12 @@ jobs:
               text = re.sub(old, lambda _: new, text, count=1, flags=re.S)
           else:
               text = text.replace(marker, new + marker)
+          for old_text, new_text in [["uniform bool uPick;","uniform bool uPick,uBlockPass;"],["if(col.a<0.5)discard;","if(col.a==0.0)discard;\nif(!uPick && (uBlockPass!=(col.a<1.0) || col.a<0.01))discard;"],["vec4(col.rgb*vShade,1.0)","vec4(col.rgb*vShade,col.a)"],["'uColors','uTex','uPick'","'uColors','uTex','uPick','uBlockPass'"],["rgba.set([...rgb,255],i*4)","const block=isQuarterMode()&&D.features[i].kind==='block';\nconst alpha=block?(c===QUARTER_NONE||c===P.unknown?1:89):255;\nrgba.set([...rgb,alpha],i*4)"],["function color(sh){return pick?","if(!pick&&rgba[off+3]===1)continue;\ngctx.globalAlpha=pick?1:rgba[off+3]/255;\nfunction color(sh){return pick?"],["/* visible roofs have clean uninterrupted fill, no triangulation edges */}}}","/* visible roofs have clean uninterrupted fill, no triangulation edges */}}gctx.globalAlpha=1;}"],["gl.uniform1i(U.uPick,pick?1:0);gl.drawArrays(gl.TRIANGLES,0,D.vertexCount)}","gl.uniform1i(U.uPick,pick?1:0);\ngl.uniform1i(U.uBlockPass,0);\ngl.drawArrays(gl.TRIANGLES,0,D.vertexCount);\nif(!pick&&isQuarterMode()){\n gl.uniform1i(U.uBlockPass,1);\n gl.enable(gl.BLEND);\n gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);\n gl.depthMask(false);\n gl.drawArrays(gl.TRIANGLES,0,D.vertexCount);\n gl.depthMask(true);\n gl.disable(gl.BLEND);\n}}"],["Кварталы без жилых зданий показаны светло-серым","Кварталы без жилых зданий показаны контуром без заливки"]]:
+              old_bytes, new_bytes = old_text.encode(), new_text.encode()
+              if new_bytes in text:
+                  continue
+              assert text.count(old_bytes) == 1, old_text
+              text = text.replace(old_bytes, new_bytes)
           path.write_bytes(text)
           PY
       - name: Commit only the updated HTML
@@ -38,7 +44,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html
-          git commit -m "Fix nonbreaking spaces in Russian UI text"
+          git commit -m "Update map interface and quarter rendering"
           git push origin HEAD:main
       - name: Request Pages rebuild
         env:
