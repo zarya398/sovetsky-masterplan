@@ -1,0 +1,46 @@
+name: Apply UI typography patch
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/apply-typography.yml'
+      - 'ui/typography.js'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Insert typography module without rewriting data
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          path = Path('index.html')
+          text = path.read_bytes()
+          script = Path('ui/typography.js').read_bytes()
+          marker = b'</body></html>'
+          assert text.count(marker) == 1
+          new = b'<script id="sovetsky-typography">\n' + script + b'</script>'
+          old = rb'<script id="sovetsky-typography">.*?</script>'
+          if re.search(old, text, flags=re.S):
+              text = re.sub(old, lambda _: new, text, count=1, flags=re.S)
+          else:
+              text = text.replace(marker, new + marker)
+          path.write_bytes(text)
+          PY
+      - name: Commit only the updated HTML
+        run: |
+          if git diff --quiet -- index.html; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Fix nonbreaking spaces in Russian UI text"
+          git push origin HEAD:main
+      - name: Request Pages rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
