@@ -184,6 +184,23 @@
         outline: 2px solid #414a50;
         outline-offset: 2px;
       }
+      #map > .mapLegendPanel {
+        scrollbar-color: #d7dfdc #f3f5f4;
+        scrollbar-width: thin;
+      }
+      #map > .mapLegendPanel::-webkit-scrollbar { width: 7px; }
+      #map > .mapLegendPanel::-webkit-scrollbar-track {
+        background: #f3f5f4;
+        border-radius: 6px;
+      }
+      #map > .mapLegendPanel::-webkit-scrollbar-thumb {
+        background: #d7dfdc;
+        border: 1px solid #f3f5f4;
+        border-radius: 6px;
+      }
+      #map > .mapLegendPanel::-webkit-scrollbar-thumb:hover {
+        background: #c5d0ca;
+      }
     `;
     document.head.appendChild(style);
   }
