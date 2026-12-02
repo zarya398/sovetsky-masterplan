@@ -267,6 +267,27 @@
       $('mainLayerExplain').textContent = 'Все существующие объекты из расчётного слоя сервисов. Цвет точки показывает категорию.';
     };
   }
+  function mountGardenFrameworkLink() {
+    for (const hero of document.querySelectorAll('.themeHero')) {
+      const title = hero.querySelector('h1,h2');
+      if (!title || !/город[\s\u2010-\u2014-]*сад/i.test(title.textContent)) continue;
+      if (hero.querySelector('.gardenFrameworkLink')) continue;
+      const mapLink = [...hero.querySelectorAll('a,button')].find(el => /к\s+карте\s+направления/i.test(el.textContent));
+      if (!mapLink) continue;
+      const link = document.createElement('a');
+      link.className = 'gardenFrameworkLink';
+      link.href = 'https://github.com/annamironets/green-blue-framework#readme';
+      link.textContent = 'Водно-зелёный каркас';
+      link.style.cssText = 'display:inline-block;margin:4px 0 4px 8px;padding:7px 12px;color:#fff;background:#363636;border:1px solid #888;text-decoration:underline';
+      mapLink.after(link);
+    }
+  }
+  mountGardenFrameworkLink();
+  new MutationObserver(records => {
+    if (records.some(record => Array.from(record.addedNodes).some(node =>
+      node.nodeType === 1 && (node.closest('.themeHero') || node.querySelector('.themeHero'))
+    ))) mountGardenFrameworkLink();
+  }).observe(document.body, {subtree:true, childList:true});
   function start() {
     addExistingServicesMap();
     const gardenMap = document.getElementById('tm-garden');
