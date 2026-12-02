@@ -1,0 +1,40 @@
+{
+  "individual_and_union_records": 84,
+  "empty_individual_geometries": [],
+  "maximum_land_overlap_m2": 0,
+  "all_17_selected_positive": true,
+  "zero_positions": [],
+  "matches_current_point_coordinates": true,
+  "changed_point_codes": [
+    "N02"
+  ],
+  "unchanged_routes_access_noise": true,
+  "integrity": "ok",
+  "independent_ray_validation": {
+    "independent_rays": 660,
+    "all_match": true,
+    "controls": [
+      {
+        "code": "Э08-3",
+        "row": 189,
+        "col": 184,
+        "visible": false
+      },
+      {
+        "code": "Э09-1",
+        "row": 319,
+        "col": 290,
+        "visible": true
+      },
+      {
+        "code": "P10",
+        "row": 363,
+        "col": 315,
+        "visible": true
+      }
+    ],
+    "reference": "Independent Python cell-boundary traversal; OGR/GEOS intersections with vector land; same curvature/eye and heights.",
+    "fixed_coordinates_within_run": true
+  },
+  "synthetic_validation": "PASS: flat water; wall shadow; no coastal-cell spill; small land portion blocks the ray; source on shore classified by ray direction."
+}

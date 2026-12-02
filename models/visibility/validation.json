@@ -1,0 +1,26 @@
+{
+  "independent_rays": 660,
+  "all_match": true,
+  "controls": [
+    {
+      "code": "Э08-3",
+      "row": 189,
+      "col": 184,
+      "visible": false
+    },
+    {
+      "code": "Э09-1",
+      "row": 319,
+      "col": 290,
+      "visible": true
+    },
+    {
+      "code": "P10",
+      "row": 363,
+      "col": 315,
+      "visible": true
+    }
+  ],
+  "reference": "Independent Python cell-boundary traversal; OGR/GEOS intersections with vector land; same curvature/eye and heights.",
+  "fixed_coordinates_within_run": true
+}

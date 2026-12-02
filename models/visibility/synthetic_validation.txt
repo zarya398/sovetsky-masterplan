@@ -1,0 +1,1 @@
+PASS: flat water; wall shadow; no coastal-cell spill; small land portion blocks the ray; source on shore classified by ray direction.
