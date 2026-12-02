@@ -42,8 +42,13 @@
   function placeInfrastructureOnMap() {
     const control = document.getElementById('categoryControl');
     const toolbar = document.querySelector('#map > .tools');
-    if (!control || !toolbar) return;
+    const views = document.querySelector('#map > .mapViews');
+    if (!control || !toolbar || !views) return;
     toolbar.after(control);
+    const navigation = document.createElement('div');
+    navigation.className = 'mapNavigation';
+    views.before(navigation);
+    navigation.append(views, toolbar);
     const label = control.querySelector('label');
     if (label) label.htmlFor = 'category';
     if (document.getElementById('infrastructure-control-style')) return;
@@ -54,7 +59,7 @@
         box-sizing: border-box;
         position: absolute;
         top: 20px;
-        left: clamp(12px, calc(100% - 242px), 170px);
+        left: 12px;
         width: min(230px, calc(100% - 24px));
         z-index: 6;
         margin: 0 !important;
@@ -63,9 +68,22 @@
         border: 0 !important;
         min-width: 0;
       }
-      #map { container-type: inline-size; }
-      @container (max-width: 400px) {
-        #categoryControl { top: 62px; }
+      #map .mapNavigation {
+        position: absolute;
+        left: 12px;
+        bottom: 38px;
+        max-width: calc(100% - 24px);
+        z-index: 25;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 12px;
+        pointer-events: none;
+      }
+      #map .mapNavigation > .mapViews,
+      #map .mapNavigation > .tools {
+        position: static;
+        pointer-events: auto;
       }
       #map:not(#mapLayout #map) #categoryControl {
         display: none !important;
