@@ -476,7 +476,7 @@ $('presGrid').innerHTML=PRESENTATION_DECKS.map((d,i)=>`<article class="presCard"
 $('presGrid').addEventListener('click',e=>{const b=e.target.closest('[data-pres-open]');if(b)openDeck(+b.dataset.presOpen)});$('presBack').onclick=closeDeck;$('presPrev').onclick=()=>move(si-1);$('presNext').onclick=()=>move(si+1);$('presSelect').onchange=e=>move(+e.target.value);
 $('presFull').onclick=async()=>{if(document.fullscreenElement===frame||frame.classList.contains('presExpanded')){exitFull();return}try{await frame.requestFullscreen()}catch(e){frame.classList.add('presExpanded')}$('presFull').textContent='Выйти из полноэкранного режима'};document.addEventListener('fullscreenchange',()=>{$('presFull').textContent=document.fullscreenElement===frame?'Выйти из полноэкранного режима':'На весь экран'});
 document.addEventListener('keydown',e=>{if(page.hidden||viewer.hidden||e.altKey||e.ctrlKey||e.metaKey||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();move(si+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();move(si-1)}else if(e.key==='Home'){e.preventDefault();move(0)}else if(e.key==='End'){e.preventDefault();move(deck().slides.length-1)}else if(e.key==='Escape'&&frame.classList.contains('presExpanded'))exitFull()});})();</script><script id="sovetsky-typography">
-/* Russian UI typography: avoid dangling prepositions, conjunctions and particles. */
+/* Russian UI typography: normalize yo to e and avoid dangling function words. */
 (() => {
   'use strict';
   const skip = 'script,style,pre,code,textarea,input,svg,canvas,[contenteditable=true]';
@@ -485,27 +485,46 @@ document.addEventListener('keydown',e=>{if(page.hidden||viewer.hidden||e.altKey|
   const boundary = '[\\p{L}\\p{N}_-]';
   const after = new RegExp('(?<!'+boundary+')(' + forward + ')[ \\t\\r\\n]+(?=\\S)', 'giu');
   const before = new RegExp('(?<=\\S)[ \\t\\r\\n]+(?=(?:'+backward+')(?!'+boundary+'))', 'giu');
+  const normalize = value => value.replace(/\u0451/g, '\u0435').replace(/\u0401/g, '\u0415');
+  const displayAttrs = ['title', 'aria-label', 'aria-description', 'alt', 'placeholder', 'data-tooltip', 'data-original-title'];
+  function fixAttrs(el) {
+    if (el.closest('script,style,pre,code,[contenteditable=true]')) return;
+    for (const attr of displayAttrs) {
+      const value = el.getAttribute(attr);
+      if (value !== null) {
+        const fixed = normalize(value);
+        if (fixed !== value) el.setAttribute(attr, fixed);
+      }
+    }
+  }
   function fixText(node) {
-    if (!node.parentElement || node.parentElement.closest(skip)) return;
+    if (!node.parentElement) return;
+    const parent = node.parentElement;
     const source = node.nodeValue;
-    const fixed = source.replace(after, '$1\u00A0').replace(before, '\u00A0');
+    const svgLabel = parent.closest('svg') && parent.closest('text,tspan,title,desc');
+    if (parent.closest(skip) && !svgLabel) return;
+    const normalized = normalize(source);
+    const fixed = svgLabel ? normalized : normalized.replace(after, '$1\u00A0').replace(before, '\u00A0');
     if (fixed !== source) node.nodeValue = fixed;
   }
   function fixTree(root) {
     if (root.nodeType === Node.TEXT_NODE) { fixText(root); return; }
-    if (root.nodeType !== Node.ELEMENT_NODE || root.closest(skip)) return;
+    if (root.nodeType !== Node.ELEMENT_NODE) return;
+    fixAttrs(root);
+    for (const el of root.querySelectorAll(displayAttrs.map(attr => '['+attr+']').join(','))) fixAttrs(el);
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     let node;
     while ((node = walker.nextNode())) fixText(node);
   }
   function start() {
-    fixTree(document.body);
+    fixTree(document.documentElement);
     new MutationObserver(records => {
       for (const record of records) {
         if (record.type === 'characterData') fixText(record.target);
+        else if (record.type === 'attributes') fixAttrs(record.target);
         else for (const node of record.addedNodes) fixTree(node);
       }
-    }).observe(document.body, {subtree: true, childList: true, characterData: true});
+    }).observe(document.documentElement, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: displayAttrs});
   }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start, {once:true});
 })();
