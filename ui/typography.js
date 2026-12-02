@@ -46,7 +46,6 @@
     toolbar.after(control);
     const label = control.querySelector('label');
     if (label) label.htmlFor = 'category';
-    control.title = 'Вид инфраструктуры';
     if (document.getElementById('infrastructure-control-style')) return;
     const style = document.createElement('style');
     style.id = 'infrastructure-control-style';
@@ -72,12 +71,12 @@
         display: none !important;
       }
       #categoryControl label.title {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
+        display: block;
+        margin: 0 0 4px;
+        color: #000;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.3;
       }
       #categoryControl #category {
         display: block;
@@ -86,10 +85,10 @@
         min-height: 34px;
         appearance: auto;
         padding: 5px 8px !important;
-        background: rgba(255,255,255,.94) !important;
-        color: #292929 !important;
-        border: 1px solid #c9cdcc !important;
-        border-radius: 4px !important;
+        background: transparent !important;
+        color: #000 !important;
+        border: 1px solid #000 !important;
+        border-radius: 0 !important;
         font-size: 13px !important;
         font-weight: 500 !important;
       }
