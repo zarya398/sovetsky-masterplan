@@ -278,7 +278,28 @@
         <p>Модель показывает, от каких зданий Советского поселения можно дойти до рекреационных зон или лесного фонда за выбранное время (от 1 до 30 минут). Расчёт использует пешеходную сеть.</p>
         <p><a href="https://github.com/annamironets/green-blue-framework#readme">Методика и код модели</a></p>
       `;
-      gardenMap.after(section);
+      section.id = 'green-blue-framework';
+      section.style.cssText = 'background:#fff;color:#242424;padding:16px;margin:12px 0;scroll-margin-top:80px';
+      const mapLayout = gardenMap.closest('.themeMapLayout') || gardenMap;
+      mapLayout.before(section);
+      const gardenButton = document.querySelector('.projectMenu [data-project="garden"]');
+      const menu = gardenButton?.closest('.projectMenu');
+      const openFramework = () => {
+        gardenButton?.click();
+        requestAnimationFrame(() => section.scrollIntoView({block: 'center'}));
+      };
+      if (menu) {
+        const link = document.createElement('a');
+        link.href = '#green-blue-framework';
+        link.textContent = 'Город-сад · Водно-зелёный каркас';
+        link.style.cssText = 'display:inline-block;background:white;color:#243f32;padding:10px 14px;margin:8px 0;text-decoration:underline';
+        link.addEventListener('click', openFramework);
+        menu.after(link);
+      }
+      if (location.hash === '#green-blue-framework') requestAnimationFrame(openFramework);
+      window.addEventListener('hashchange', () => {
+        if (location.hash === '#green-blue-framework') openFramework();
+      });
     }
     placeInfrastructureOnMap();
     fixTree(document.documentElement);
