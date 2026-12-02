@@ -543,6 +543,19 @@ document.addEventListener('keydown',e=>{if(page.hidden||viewer.hidden||e.altKey|
     navigation.className = 'mapNavigation';
     views.before(navigation);
     navigation.append(views, toolbar);
+
+    const legend = document.querySelector('#mapLayout > .panel .mapLegend');
+    if (legend) {
+      const panel = document.createElement('details');
+      panel.className = 'mapLegendPanel';
+      panel.open = true;
+      const heading = legend.querySelector('.mapLegendTitle');
+      const summary = document.createElement('summary');
+      summary.textContent = heading.textContent;
+      heading.remove();
+      panel.append(summary, legend);
+      navigation.after(panel);
+    }
     const label = control.querySelector('label');
     if (label) label.htmlFor = 'category';
     if (document.getElementById('infrastructure-control-style')) return;
@@ -562,6 +575,26 @@ document.addEventListener('keydown',e=>{if(page.hidden||viewer.hidden||e.altKey|
         border: 0 !important;
         min-width: 0;
       }
+      #map > .mapLegendPanel {
+        position: absolute;
+        right: 12px;
+        bottom: 64px;
+        z-index: 8;
+        width: min(226px, calc(100% - 24px));
+        max-height: calc(60% - 32px);
+        overflow: auto;
+        overscroll-behavior: contain;
+        padding: 8px 10px;
+        background: rgba(255,255,255,.94);
+        border: 1px solid #c5c5c4;
+        color: #242424;
+      }
+      #map:not(#mapLayout #map) > .mapLegendPanel { display: none; }
+      .mapLegendPanel > summary { cursor: pointer; font-weight: 700; font-size: 14px; }
+      .mapLegendPanel .mapLegend { margin: 0; }
+      .mapLegendPanel h3 { margin: 8px 0 4px; font-size: 12px; }
+      .mapLegendPanel .leg, .mapLegendPanel .item { margin: 5px 0; font-size: 12px; line-height: 1.3; }
+      .mapLegendPanel #objectKeyHeading, .mapLegendPanel #objectKeyRule { display: none !important; }
       #map .mapNavigation {
         position: absolute;
         left: 12px;
