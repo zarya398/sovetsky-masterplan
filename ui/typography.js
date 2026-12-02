@@ -43,7 +43,7 @@
     const control = document.getElementById('categoryControl');
     const toolbar = document.querySelector('#map > .tools');
     if (!control || !toolbar) return;
-    toolbar.appendChild(control);
+    toolbar.after(control);
     const label = control.querySelector('label');
     if (label) label.htmlFor = 'category';
     if (document.getElementById('infrastructure-control-style')) return;
@@ -53,9 +53,10 @@
       #categoryControl {
         box-sizing: border-box;
         position: absolute;
-        top: calc(100% + 8px);
-        left: 0;
-        width: min(230px, calc(100vw - 56px));
+        top: 20px;
+        left: clamp(12px, calc(100% - 242px), 170px);
+        width: min(230px, calc(100% - 24px));
+        z-index: 6;
         margin: 0 !important;
         padding: 10px 9px 11px !important;
         background: #faeded !important;
@@ -63,6 +64,10 @@
         border-left: 3px solid #cc3131 !important;
         border-radius: 0 !important;
         min-width: 0;
+      }
+      #map { container-type: inline-size; }
+      @container (max-width: 400px) {
+        #categoryControl { top: 62px; }
       }
       #map:not(#mapLayout #map) #categoryControl {
         display: none !important;
