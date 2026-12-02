@@ -763,6 +763,17 @@ document.addEventListener('keydown',e=>{if(page.hidden||viewer.hidden||e.altKey|
   }
   function start() {
     addExistingServicesMap();
+    const gardenMap = document.getElementById('tm-garden');
+    if (gardenMap) {
+      const section = document.createElement('section');
+      section.className = 'panel';
+      section.innerHTML = `
+        <h2>Водно-зелёный каркас</h2>
+        <p>Модель показывает, от каких зданий Советского поселения можно дойти до рекреационных зон или лесного фонда за выбранное время (от 1 до 30 минут). Расчёт использует пешеходную сеть.</p>
+        <p><a href="https://github.com/annamironets/green-blue-framework#readme">Методика и код модели</a></p>
+      `;
+      gardenMap.after(section);
+    }
     placeInfrastructureOnMap();
     fixTree(document.documentElement);
     new MutationObserver(records => {
