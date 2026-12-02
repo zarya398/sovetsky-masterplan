@@ -30,10 +30,6 @@ jobs:
               text = re.sub(old, lambda _: new, text, count=1, flags=re.S)
           else:
               text = text.replace(marker, new + marker)
-          old_anchor = b'let sx=W-22-len,sy=H-52;'
-          center_anchor = b'let sx=(W-len)/2,sy=H-18;'
-          assert text.count(old_anchor) + text.count(center_anchor) == 1
-          text = text.replace(old_anchor, center_anchor)
           path.write_bytes(text)
           PY
       - name: Commit only the updated HTML
@@ -42,7 +38,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html
-          git commit -m "Center the distance scale at the bottom of the map"
+          git commit -m "Fix nonbreaking spaces in Russian UI text"
           git push origin HEAD:main
       - name: Request Pages rebuild
         env:
