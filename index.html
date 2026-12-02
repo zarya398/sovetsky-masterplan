@@ -681,7 +681,71 @@ document.addEventListener('keydown',e=>{if(page.hidden||viewer.hidden||e.altKey|
     `;
     document.head.appendChild(style);
   }
+  function addExistingServicesMap() {
+    const key = 'existing_services';
+    const title = 'Существующие сервисы';
+    const colors = {
+      school:'#274796', kindergarten:'#9470a9', health:'#c82d42', extra_education:'#583c8f',
+      library:'#90672a', pharmacy:'#158356', food:'#da731b', bus:'#246e91',
+      train:'#34394f', playground:'#b54f83', sport:'#529127', beach:'#289fae',
+      pier:'#234e65', park:'#337343', culture:'#993e65', jobs_industry:'#675746'
+    };
+    const inventory = analyticalTargets.filter(f => !f.project);
+    const counts = new Map();
+    for (const f of inventory) counts.set(f.category, (counts.get(f.category) || 0) + 1);
+    const active = () => !themeActive && mode === key;
+    const modeSelect = $('mode');
+    modeSelect.add(new Option(title, key));
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.mode = key;
+    button.textContent = title;
+    $('modeButtons').querySelector('[data-mode="projects"]').after(button);
+    button.onclick = () => {
+      selected = -1;
+      state = 0;
+      modeSelect.value = key;
+      modeSelect.dispatchEvent(new Event('change'));
+      fit();
+    };
+    $('states').addEventListener('click', event => {
+      if (active() && event.target.closest('[data-state="1"]')) {
+        mode = 'projects';
+        modeSelect.value = mode;
+      }
+    }, true);
+
+    // Reuse the accessibility renderer's point symbols and marker-first picking.
+    const timeMode = isTimeMode;
+    isTimeMode = () => active() || timeMode();
+    const featureColor = getColor;
+    getColor = function(f) {
+      if (!active()) return featureColor(f);
+      if (f.project) return null;
+      if (f.kind === 'service') return f.quarterOnly ? colors[f.category] : null;
+      if (f.kind === 'building') return '#d1d4d3';
+      return featureColor(f);
+    };
+    const targetOutlines = drawTargetOutlines;
+    drawTargetOutlines = function() { if (!active()) targetOutlines(); };
+    const update = updateUI;
+    updateUI = function() {
+      update();
+      if (!active()) return;
+      $('categoryControl').style.display = 'none';
+      $('legendHeading').textContent = title;
+      $('legendContext').textContent = inventory.length + ' объектов';
+      $('legend').innerHTML = catKeys.filter(k => counts.has(k)).map(k =>
+        '<div class="leg"><i class="quarterDot" style="background:' + colors[k] + '"></i>' +
+        safe(D.cats[k]) + ' — ' + counts.get(k) + '</div>'
+      ).join('');
+      $('contextLegend').replaceChildren();
+      $('layers').hidden = true;
+      $('mainLayerExplain').textContent = 'Все существующие объекты из расчётного слоя сервисов. Цвет точки показывает категорию.';
+    };
+  }
   function start() {
+    addExistingServicesMap();
     placeInfrastructureOnMap();
     fixTree(document.documentElement);
     new MutationObserver(records => {
