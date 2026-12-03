@@ -322,7 +322,7 @@
     new MutationObserver(placeChoice).observe(layers, {childList:true});
     function openFromAddress() {
       if (location.hash !== '#green-blue-framework') return;
-      document.querySelector('.projectMenu [data-project="garden"]')?.click();
+      document.querySelector('button[data-theme-tab="garden"]')?.click();
       activate(true);
       requestAnimationFrame(() => layout.scrollIntoView({block:'start'}));
     }
