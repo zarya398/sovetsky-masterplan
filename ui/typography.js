@@ -268,72 +268,146 @@
     };
   }
   function mountGardenFramework() {
-    const page = document.querySelector('[data-theme-page="garden"]');
-    const mapSection = page?.querySelector('.themeMapSection');
-    if (!mapSection) return;
-    const section = document.createElement('section');
-    section.className = 'themeMapSection';
-    section.id = 'green-blue-framework';
-    section.innerHTML = `
-      <div class="themeMapHeader"><div><h3>Водно-зелёная инфраструктура</h3>
-      <span class="themeMapSub">Пешеходная доступность парков и лесов</span></div>
-      <div class="themeMapStates" role="group" aria-label="Сценарий">
-        <button type="button" data-gb-stage="0">До мастер-плана</button>
-        <button type="button" data-gb-stage="1" class="active">После мастер-плана</button></div></div>
-      <div class="themeMapLayout">
-        <aside class="themeMapControls"><h3>Параметры карты</h3><div class="themeMapExtra">
-          <label for="gb-target">Доступность до</label><select id="gb-target"><option value="park">Парков</option><option value="forest">Лесов</option></select>
-          <label for="gb-mode">Единица анализа</label><select id="gb-mode"><option value="homes">Жилые дома</option><option value="blocks">Кварталы</option></select>
-          <label for="gb-limit">Время пешком · <output id="gb-mins">15 мин</output></label>
-          <input id="gb-limit" type="range" min="1" max="30" value="15"></div>
-          <div class="themeMapLegend"><h3>Обозначения</h3><div id="gb-legend"></div></div></aside>
-        <div class="gbViewport"><svg id="gb-map" aria-label="Доступность зелёных территорий Советского поселения"></svg>
-          <div class="gbZoom"><button id="gb-plus" aria-label="Приблизить">+</button>
-          <button id="gb-minus" aria-label="Отдалить">−</button><button id="gb-reset">К центру</button></div></div>
-        <aside class="themeObjectPanel mapSide"><h3>Охват жилых домов</h3><strong id="gb-value">…</strong>
-          <p id="gb-totals"></p><h3>Объект на карте</h3><div id="gb-detail" class="muted" aria-live="polite">Выберите объект на карте.</div></aside>
-      </div><div class="themeMapFooter"><details><summary>Как рассчитана доступность</summary>
-      <p>Охват — доля жилых домов с маршрутом в пределах выбранного времени. Скорость ходьбы — 80 м/мин. Подход от дома к сети (до 150 м) и от сети к границе зелёной территории (до 50 м) входит во время. Дома без найденного маршрута входят в знаменатель.</p>
-      <p>Для обоих сценариев использована одна дорожная сеть OpenStreetMap. В исходном состоянии учтены парки OpenStreetMap и лесной фонд. Мастер-план добавляет 12 жилых домов и 6 парков. Фактическая проходимость подходов требует проверки на месте.</p></details></div>`;
-    mapSection.after(section);
-    const style = document.createElement('style');
-    style.textContent = `
-      #green-blue-framework{scroll-margin-top:var(--header-h,90px)}
-      #green-blue-framework select,#gb-limit{width:100%}
-      #gb-limit{accent-color:#cc3131}
-      .gbViewport{position:relative;background:#f6f6f6;min-width:0}
-      #gb-map{width:100%;height:100%;min-height:450px;display:block;touch-action:none}
-      #gb-map path{fill-rule:evenodd}#gb-map [data-id]{cursor:pointer}
-      .gbZoom{position:absolute;top:10px;right:10px;display:flex;gap:4px}
-      .gbZoom button{background:#fff;color:#2b3568;padding:6px 10px}
-      #gb-value{font-size:30px;color:#2b3568}
-      #gb-legend i{display:inline-block;width:15px;height:12px;margin-right:6px;border:1px solid #999}
-      #green-blue-framework summary{cursor:pointer}
-      @media(max-width:999px){#gb-map{height:55vh;min-height:300px}}
-    `;
-    document.head.append(style);
-    const jump = document.createElement('button');
-    jump.type = 'button';
-    jump.className = 'themeAction';
-    jump.textContent = 'Водно-зелёная инфраструктура';
-    jump.onclick = () => section.scrollIntoView({block:'start'});
-    page.querySelector('.themeHero').append(' ',jump);
-    const show = () => {
-      if (location.hash !== '#green-blue-framework') return;
-      document.querySelector('[data-theme-tab="garden"]').click();
-      requestAnimationFrame(() => section.scrollIntoView({block:'start'}));
+    const key = 'greenBlue';
+    const title = 'Водно-зеленая инфраструктура';
+    themeModes.garden.splice(1, 0, [key, title]);
+    layerDescriptions[key] = 'Пешеходная доступность парков и лесов для жилых домов. Для квартала показана доля домов в пределах выбранного времени.';
+    const active = () => themeActive === 'garden' && themeOptions.garden.layer === key;
+    const homes = new Map();
+    const districts = [new Map(), new Map()];
+    const totals = [];
+    const palette = ['#d7dbe0','#c8d6e8','#94aacf','#627caf','#394980'];
+    const green = '#77a18c', far = '#c9bdba', unknown = '#a1a5aa', gain = '#485fa2', loss = '#cc3434';
+    let target = 'park', unit = 'homes', limit = 15, areas = [], loading;
+    const time = (h,s) => h[4][target === 'forest' ? 0 : s + 1];
+    const covered = (h,s) => time(h,s) !== null && time(h,s) <= limit;
+    const share = pair => pair && pair[1] ? 100*pair[0]/pair[1] : null;
+    const describe = p => share(p) === null ? 'Нет жилых домов' : fmt(share(p))+'% ('+p[0]+' из '+p[1]+')';
+    function recalculate() {
+      for (const s of [0,1]) {
+        districts[s].clear();
+        totals[s] = [0,0];
+        for (const h of homes.values()) {
+          if (!s && h[1]) continue;
+          const id = h[2][s], pair = districts[s].get(id) || [0,0];
+          const n = Number(covered(h,s));
+          pair[0] += n; pair[1]++;
+          districts[s].set(id,pair);
+          totals[s][0] += n; totals[s][1]++;
+        }
+      }
+    }
+    function repaint() {
+      if (!active()) return;
+      refresh();
+      thematicLegend();
+      if (selected >= 0) details(selected);
+    }
+    function load() {
+      if (loading) return;
+      loading = fetch('./green-blue/data.json').then(response => {
+        if (!response.ok) throw Error();
+        return response.json();
+      }).then(data => {
+        for (const h of data.homes) homes.set(h[3],h);
+        function geometry(shape) {
+          return {rings:(shape.match(/M[^Z]+/g)||[]).map(r=>r.slice(1).trim().split(/\s+/).map(p=>{
+            const [x,y]=p.split(',').map(Number); return [x,-y];
+          }))};
+        }
+        areas = [...data.parks.map(([d,project])=>({pack:geometry(d),target:'park',project})),
+          ...data.forest.map(d=>({pack:geometry(d),target:'forest',project:false}))];
+        recalculate(); repaint();
+      }).catch(() => {
+        loading = null;
+        if(active()) $('tf-garden').textContent='Не удалось загрузить расчёт. Выберите слой повторно.';
+      });
+    }
+    const setup = setupThemeControls;
+    setupThemeControls = function(k) {
+      setup(k);
+      if (k !== 'garden' || !active()) return;
+      load();
+      const controls = $('to-garden');
+      controls.innerHTML = '<div class="themeMapExtra"><label for="gb-target">Доступность до</label><select id="gb-target"><option value="park">Парков</option><option value="forest">Лесов</option></select><label for="gb-unit">Единица анализа</label><select id="gb-unit"><option value="homes">Жилые дома</option><option value="blocks">Кварталы</option></select><label for="gb-limit">Время пешком · <output id="gb-minutes"></output></label><input id="gb-limit" class="range" type="range" min="1" max="30" step="1"></div>';
+      $('gb-target').value=target; $('gb-unit').value=unit; $('gb-limit').value=limit;
+      $('gb-minutes').textContent=limit+' мин';
+      controls.oninput = () => {
+        if (!active()) return;
+        target=$('gb-target').value; unit=$('gb-unit').value; limit=Number($('gb-limit').value);
+        $('gb-minutes').textContent=limit+' мин';
+        recalculate(); repaint();
+      };
     };
-    window.addEventListener('hashchange',show);
-    show();
-    const observer = new IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting)) return;
-      observer.disconnect();
-      const script = document.createElement('script');
-      script.type='module';
-      script.src='./green-blue/map.js';
-      document.head.append(script);
-    }, {rootMargin:'500px'});
-    observer.observe(section);
+    const previousColor=getColor;
+    getColor=function(f) {
+      if(!active()) return previousColor(f);
+      const st=themeOptions.garden.st, s=Number(st!==0);
+      if(f.kind==='building') {
+        if(unit==='blocks'||(!s&&f.project)) return null;
+        const h=homes.get(f.id);
+        if(!h) return f.living?unknown:'#dddddc';
+        if(st===2) {
+          if(h[1]) return '#b54253';
+          if(time(h,0)===null || time(h,1)===null) return unknown;
+          return covered(h,1)===covered(h,0)?'#d5d7d6':covered(h,1)?gain:loss;
+        }
+        return time(h,s)===null?unknown:covered(h,s)?green:far;
+      }
+      if(f.kind==='block') {
+        if(unit!=='blocks'||f.state!==s) return null;
+        const p=share(districts[s].get(f.id));
+        if(p===null) return unknown;
+        if(st===2) {
+          const old=share(districts[0].get(f.id));
+          return old===null?unknown:p>old?gain:p<old?loss:'#d5d7d6';
+        }
+        return palette[Math.ceil(p/25)];
+      }
+      if(['ground','water','road','rail','field','green'].includes(f.kind)) return previousColor(f);
+      return null;
+    };
+    const analysis=drawThemeAnalysis;
+    drawThemeAnalysis=function(){
+      analysis();
+      if(active()) for(const area of areas) {
+        if(area.target===target && (!area.project || themeOptions.garden.st!==0))
+          drawPack(area.pack,area.project?'#497a53':'#a2bb91',.52);
+      }
+    };
+    const legend=thematicLegend;
+    thematicLegend=function(){
+      legend();
+      if(!active()) return;
+      const st=themeOptions.garden.st;
+      let entries=st===2?[[gain,'Охват вырос'],[loss,'Охват снизился'],['#d5d7d6','Без изменения'],[unknown,'Нет сопоставимых данных']]:
+        unit==='homes'?[[green,'В пределах порога'],[far,'Дольше порога'],[unknown,'Маршрут не найден']]:
+        palette.map((c,i)=>[c,['0%','Более 0–25%','Более 25–50%','Более 50–75%','Более 75–100%'][i]]).concat([[unknown,'Нет жилых домов']]);
+      if(st===2 && unit==='homes') entries.push(['#b54253','Новый жилой дом']);
+      entries.push(['#a2bb91',target==='park'?'Существующий парк':'Лесной фонд']);
+      if(st && target==='park') entries.push(['#497a53','Проектный парк']);
+      $('tg-garden').innerHTML=entries.map(e=>layerLeg(...e)).join('');
+      $('tf-garden').textContent=homes.size?'Охват жилых домов за '+limit+' мин. Сейчас — '+describe(totals[0])+'. Мастер-план — '+describe(totals[1])+'. Расчёт по пешеходной сети, скорость 80 м/мин.':'Загрузка расчёта…';
+    };
+    const detail=detailHTML;
+    detailHTML=function(f){
+      if(!active()) return detail(f);
+      const h=homes.get(f.id);
+      if(f.kind==='building' && h) {
+        const value=s=>!s&&h[1]?'Дома ещё нет':time(h,s)===null?'Маршрут не найден':fmt(time(h,s))+' мин';
+        return '<b>'+safe(f.name)+'</b>'+row('Доступность до',target==='park'?'парков':'лесов')+row('Сейчас',value(0))+row('Мастер-план',value(1));
+      }
+      if(f.kind==='block') return '<b>'+safe(f.name)+'</b>'+row('Сейчас',describe(districts[0].get(f.id)))+row('Мастер-план',describe(districts[1].get(f.id)));
+      return detail(f);
+    };
+    function openLayer(){
+      if(location.hash!=='#green-blue-framework') return;
+      themeOptions.garden.layer=key;
+      document.querySelector('[data-theme-tab="garden"]').click();
+      $('tm-garden').closest('.themeMapSection').scrollIntoView();
+    }
+    window.addEventListener('hashchange',openLayer);
+    openLayer();
   }
   function start() {
     addExistingServicesMap();
