@@ -44,7 +44,15 @@
   for(const b of themes)b.addEventListener('click',()=>{lastTheme=b.dataset.themeTab;setPage('indicators');history.replaceState(null,'','#indicators-'+lastTheme)});
   document.querySelector('header').addEventListener('click',e=>{if(e.target.closest('#docTab,#presentationsTab,#statsJump'))setPage(e.target.closest('#statsJump')?'scenarios':'')},true);
   $('docBack').addEventListener('click',()=>setPage('scenarios'));
-  $('provisionMap').onclick=()=>{navigate('scenarios');$('states').querySelector('[data-state="0"]').click();$('modeButtons').querySelector('[data-mode="block"]').click();$('map').scrollIntoView()};
+  let coverage=false, category='school', blocks;
+  $('provisionMap').onclick=async()=>{
+    coverage=!coverage;
+    if(coverage&&!blocks){
+      try{const response=await fetch('./green-blue/data.json');if(!response.ok)throw Error();blocks=(await response.json()).blocks.filter(row=>row[1]===0)}
+      catch{coverage=false;$('researchCount').textContent='Не удалось загрузить кварталы. Повторите выбор.';return}
+    }
+    render()
+  };
   const svg=$('researchDrawing'),ns='http://www.w3.org/2000/svg',filter=research.querySelector('.research-filter');
   const colors=['#52688d','#a18395','#699889','#bd8076','#879ab5','#949072','#b46d78','#768d9b'];
   const landColors={'Ж':'#d7b6ac','Р':'#a7c3ac','С':'#d5cda9','К':'#b0a7b5','Д':'#d19c97','И':'#b2bcc2','П':'#aa9290','Т':'#b6b5b4','З':'#a5bbbf'};
@@ -73,7 +81,28 @@
     for(const [d] of data.water)path(d,'#cbd7dc');flush();
     if(topic!=='landuse'){for(const [d] of data.roads)path(d,'none','#c0c6c2',.55);flush()}
     if(topic==='services'||topic==='transport'){for(const [d] of data.building)path(d,'#c3c6c4');flush()}
-    if(topic==='building'){
+    $('provisionMap').textContent=coverage?'Все существующие сервисы →':'Охват жителей по кварталам →';
+    if(topic==='services'&&coverage&&blocks){
+      const available=catKeys.filter(k=>k!=='park');
+      select('Вид инфраструктуры',available.map(k=>[k,D.cats[k]]),category,v=>{category=v;render()});
+      const index=catKeys.indexOf(category),sums=new Map();
+      for(const f of D.features){
+        if(!f.living||f.project||!f.pop)continue;
+        const id=f.blocks?.[0],pair=sums.get(id)||[0,0],time=f.vals?.[0]?.[index];
+        pair[1]+=f.pop;if(time!=null&&time<=15)pair[0]+=f.pop;sums.set(id,pair)
+      }
+      const labels=['0%','Более 0–25%','Более 25–50%','Более 50–75%','Более 75–100%'];
+      const palette=['#f0eeec','#dee1e8','#c7cfdf','#aab8d1','#8c9ec1'];
+      labels.forEach((v,i)=>legend.set(v,palette[i]));
+      const districts=el('g',{transform:'translate(-1776.58 2170.66)'});
+      for(const [d,,id] of blocks){
+        const pair=sums.get(id);if(!pair)continue;
+        const percent=100*pair[0]/pair[1];const polygon=el('path',{d,fill:palette[Math.ceil(percent/25)],'fill-opacity':.72,stroke:'#444c58','stroke-width':.85,'vector-effect':'non-scaling-stroke'},districts);
+        el('title',{},polygon).textContent='Квартал '+id+' · '+percent.toLocaleString('ru-RU',{maximumFractionDigits:1})+'% жителей';count++
+      }
+      for(const f of analyticalTargets.filter(f=>!f.project&&f.category===category&&f.xy)){el('circle',{cx:f.xy[0]-1776.58,cy:2170.66-f.xy[1],style:'r:var(--point-r)',fill:'#354369',stroke:'white','vector-effect':'non-scaling-stroke','stroke-width':1})}
+      legend.set(D.cats[category],'#354369');
+    }else if(topic==='building'){
       options('Назначение здания',[['1','Жилые'],['0','Нежилые']]);
       select('Окраска',[['use','По назначению'],['floors','По этажности']],colorBy,v=>{colorBy=v;render()});
       for(const [d,live,n] of data.building){if(selection!==''&&String(live)!==selection)continue;
@@ -93,9 +122,12 @@
     }
     flush();const list=$('researchLegend');list.replaceChildren();for(const [name,c] of legend){const r=document.createElement('div'),i=document.createElement('i');i.style.background=c;r.append(i,document.createTextNode(name));list.append(r)}
     $('researchCount').textContent='На карте: '+count.toLocaleString('ru-RU')+' объектов.'+(topic==='services'&&selection&&known?' Суммарная вместимость: '+capacity.toLocaleString('ru-RU')+' (данные для '+known+' объектов).':'');
+    if(topic==='services'&&coverage&&blocks)$('researchCount').textContent='Доля жителей квартала, которые могут дойти до выбранного сервиса за 15 минут. Кварталы с населением: '+count+'.';
     if(!bounds){const n=el('path',{d:data.boundary[0][0],visibility:'hidden'});bounds=n.getBBox();n.remove()}if(!box)reset();else position();
   }
   async function load(){if(data){render();return}if(pending)return;pending=true;$('researchCount').textContent='Загрузка карт…';try{const r=await fetch('./research/territory.json.gz');if(!r.ok)throw Error();const raw=await r.blob();const bytes=new Uint8Array(await raw.slice(0,2).arrayBuffer());data=await new Response(bytes[0]===31&&bytes[1]===139?raw.stream().pipeThrough(new DecompressionStream('gzip')):raw).json();render()}catch{$('researchCount').textContent='Не удалось загрузить карты.';button('Повторить',$('researchCount'),load)}finally{pending=false}}
+  const legendObserver=new ResizeObserver(()=>{if($('map').offsetWidth)draw()});
+  for(const panel of document.querySelectorAll('#map > .mapLegendPanel'))legendObserver.observe(panel);
   const hash=location.hash.slice(1);
   if(hash==='green-blue-framework'){lastTheme='garden';setPage('indicators')}
   else if(hash.startsWith('indicators-')&&themes.some(b=>b.dataset.themeTab===hash.slice(11))){lastTheme=hash.slice(11);navigate('indicators')}
