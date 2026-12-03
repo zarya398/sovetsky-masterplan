@@ -761,61 +761,71 @@ document.addEventListener('keydown',e=>{if(page.hidden||viewer.hidden||e.altKey|
       $('mainLayerExplain').textContent = 'Все существующие объекты из расчётного слоя сервисов. Цвет точки показывает категорию.';
     };
   }
-  function mountGardenFrameworkLink() {
-    for (const hero of document.querySelectorAll('.themeHero')) {
-      const title = hero.querySelector('h1,h2');
-      if (!title || !/город[\s\u2010-\u2014-]*сад/i.test(title.textContent)) continue;
-      if (hero.querySelector('.gardenFrameworkLink')) continue;
-      const mapLink = [...hero.querySelectorAll('a,button')].find(el => /к\s+карте\s+направления/i.test(el.textContent));
-      if (!mapLink) continue;
-      const link = document.createElement('a');
-      link.className = 'gardenFrameworkLink';
-      link.href = 'https://github.com/annamironets/green-blue-framework#readme';
-      link.textContent = 'Водно-зелёный каркас';
-      link.style.cssText = 'display:inline-block;margin:4px 0 4px 8px;padding:7px 12px;color:#fff;background:#363636;border:1px solid #888;text-decoration:underline';
-      mapLink.after(link);
+  function mountGardenFramework() {
+    const mount = document.getElementById('tm-garden');
+    const layout = mount?.closest('.themeMapLayout');
+    const layers = layout?.querySelector('.themeLayerButtons');
+    if (!layers) return;
+
+    const style = document.createElement('style');
+    style.textContent = `
+      .frameworkMap {display:none;border:0;width:100%;height:100%;background:#fff}
+      .frameworkOpen .frameworkMap {display:block}
+      .frameworkOpen #tm-garden > :not(.frameworkMap),
+      .frameworkOpen .themeObjectPanel {display:none!important}
+      @media(min-width:1000px){.themeMapLayout.frameworkOpen #tm-garden {grid-column:2/-1}}
+      .frameworkOpen .themeLayerButtons button:not(.frameworkChoice) {background:#373737!important}
+      .frameworkOpen .themeLayerButtons .frameworkChoice {background:#bd3433!important;color:white}
+      .frameworkOpen .themeLayerExplain, .frameworkOpen #tx-garden {display:none!important}
+    `;
+    document.head.append(style);
+    const frame = document.createElement('iframe');
+    frame.className = 'frameworkMap';
+    frame.title = 'Водно-зеленый каркас Советского поселения';
+    frame.allowFullscreen = true;
+    mount.append(frame);
+
+    const choice = document.createElement('button');
+    choice.type = 'button';
+    choice.className = 'frameworkChoice';
+    choice.textContent = 'Водно-зеленый каркас';
+    choice.setAttribute('aria-pressed', 'false');
+    function activate(active) {
+      if (active && !frame.hasAttribute('src')) {
+        frame.src = 'https://annamironets.github.io/green-blue-framework/dashboard/';
+      }
+      layout.classList.toggle('frameworkOpen', active);
+      choice.setAttribute('aria-pressed', String(active));
     }
+    choice.onclick = event => {
+      event.stopPropagation();
+      activate(true);
+    };
+    layers.addEventListener('click', event => {
+      const other = event.target.closest('button');
+      if (other && other !== choice) activate(false);
+    }, true);
+    function placeChoice() {
+      if (!layers.contains(choice)) {
+        const first = layers.querySelector('button');
+        if (first) first.after(choice);
+        else layers.prepend(choice);
+      }
+    }
+    placeChoice();
+    new MutationObserver(placeChoice).observe(layers, {childList:true});
+    function openFromAddress() {
+      if (location.hash !== '#green-blue-framework') return;
+      document.querySelector('.projectMenu [data-project="garden"]')?.click();
+      activate(true);
+      requestAnimationFrame(() => layout.scrollIntoView({block:'start'}));
+    }
+    window.addEventListener('hashchange', openFromAddress);
+    openFromAddress();
   }
-  mountGardenFrameworkLink();
-  new MutationObserver(records => {
-    if (records.some(record => Array.from(record.addedNodes).some(node =>
-      node.nodeType === 1 && (node.closest('.themeHero') || node.querySelector('.themeHero'))
-    ))) mountGardenFrameworkLink();
-  }).observe(document.body, {subtree:true, childList:true});
   function start() {
     addExistingServicesMap();
-    const gardenMap = document.getElementById('tm-garden');
-    if (gardenMap) {
-      const section = document.createElement('section');
-      section.className = 'panel';
-      section.innerHTML = `
-        <h2>Водно-зелёный каркас</h2>
-        <p>Модель показывает, от каких зданий Советского поселения можно дойти до рекреационных зон или лесного фонда за выбранное время (от 1 до 30 минут). Расчёт использует пешеходную сеть.</p>
-        <p><a href="https://github.com/annamironets/green-blue-framework#readme">Методика и код модели</a></p>
-      `;
-      section.id = 'green-blue-framework';
-      section.style.cssText = 'background:#fff;color:#242424;padding:16px;margin:12px 0;scroll-margin-top:80px';
-      const mapLayout = gardenMap.closest('.themeMapLayout') || gardenMap;
-      mapLayout.before(section);
-      const gardenButton = document.querySelector('.projectMenu [data-project="garden"]');
-      const menu = gardenButton?.closest('.projectMenu');
-      const openFramework = () => {
-        gardenButton?.click();
-        requestAnimationFrame(() => section.scrollIntoView({block: 'center'}));
-      };
-      if (menu) {
-        const link = document.createElement('a');
-        link.href = '#green-blue-framework';
-        link.textContent = 'Город-сад · Водно-зелёный каркас';
-        link.style.cssText = 'display:inline-block;background:white;color:#243f32;padding:10px 14px;margin:8px 0;text-decoration:underline';
-        link.addEventListener('click', openFramework);
-        menu.after(link);
-      }
-      if (location.hash === '#green-blue-framework') requestAnimationFrame(openFramework);
-      window.addEventListener('hashchange', () => {
-        if (location.hash === '#green-blue-framework') openFramework();
-      });
-    }
+    mountGardenFramework();
     placeInfrastructureOnMap();
     fixTree(document.documentElement);
     new MutationObserver(records => {
