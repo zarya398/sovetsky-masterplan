@@ -180,6 +180,8 @@
         font-size: 13px !important;
         font-weight: 500 !important;
       }
+      #gb-map-controls select { margin-bottom: 8px; }
+      #gb-map-controls input[type=range] { width:100%; margin:0; accent-color:#cc3131; }
       #categoryControl #category:focus-visible {
         outline: 2px solid #414a50;
         outline-offset: 2px;
@@ -332,10 +334,15 @@
     const setup = setupThemeControls;
     setupThemeControls = function(k) {
       setup(k);
+      $('gb-map-controls')?.remove();
       if (k !== 'garden' || !active()) return;
       load();
-      const controls = $('to-garden');
-      controls.innerHTML = '<div class="themeMapExtra"><label for="gb-target">Доступность до</label><select id="gb-target"><option value="park">Парков</option><option value="forest">Лесов</option><option value="both">Парков и лесов</option></select><label for="gb-unit">Единица анализа</label><select id="gb-unit"><option value="homes">Жилые дома</option><option value="blocks">Кварталы</option></select><label for="gb-limit">Время пешком · <output id="gb-minutes"></output></label><input id="gb-limit" class="range" type="range" min="1" max="30" step="1"></div>';
+      const controls = document.createElement('div');
+      controls.id = 'gb-map-controls';
+      controls.className = 'themeMapExtra';
+      controls.dataset.page = 'garden';
+      $('map').append(controls);
+      controls.innerHTML = '<div><label for="gb-target">Доступность до</label><select id="gb-target"><option value="park">Парков</option><option value="forest">Лесов</option><option value="both">Парков и лесов</option></select><label for="gb-unit">Единица анализа</label><select id="gb-unit"><option value="homes">Жилые дома</option><option value="blocks">Кварталы</option></select><label for="gb-limit">Время пешком · <output id="gb-minutes"></output></label><input id="gb-limit" class="range" type="range" min="1" max="30" step="1"></div>';
       $('gb-target').value=target; $('gb-unit').value=unit; $('gb-limit').value=limit;
       $('gb-minutes').textContent=limit+' мин';
       controls.oninput = () => {
