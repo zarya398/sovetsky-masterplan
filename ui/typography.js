@@ -281,8 +281,10 @@
     const palette = [P.pink, P.coral, P.soft, P.mid, P.blue];
     const green = '#77a18c', far = '#c9bdba', unknown = '#a1a5aa', gain = '#485fa2', loss = '#cc3434';
     let target = 'park', unit = 'homes', limit = 15, areas = [], loading;
+    const parkIndex = catKeys.indexOf("park");
+    const parkBuildings = new Map(D.features.filter(f=>f.kind==="building" && f.living).map(f=>[f.id,f]));
     const time = (h,s) => {
-      const forest = h[4][0], park = h[4][s + 1];
+      const forest = h[4][0], park = s ? parkBuildings.get(h[3])?.vals?.[1]?.[parkIndex] ?? null : null;
       if (target === 'forest') return forest;
       if (target === 'park') return park;
       if (park == null || forest == null) return park ?? forest ?? null;
@@ -323,7 +325,7 @@
             const [x,y]=p.split(',').map(Number); return [x,-y];
           }))};
         }
-        areas = [...data.parks.map(([d,project])=>({pack:geometry(d),target:'park',project})),
+        areas = [...data.parks.filter(p=>p[1]).map(([d,project])=>({pack:geometry(d),target:'park',project})),
           ...data.forest.map(d=>({pack:geometry(d),target:'forest',project:false}))];
         recalculate(); repaint();
       }).catch(() => {
@@ -371,7 +373,7 @@
         if(!h) return f.living?unknown:'#dddddc';
         if(st===2) {
           if(h[1]) return '#b54253';
-          if(time(h,0)===null || time(h,1)===null) return unknown;
+          if(target!=='park' && (time(h,0)===null || time(h,1)===null)) return unknown;
           return covered(h,1)===covered(h,0)?'#d5d7d6':covered(h,1)?gain:loss;
         }
         return time(h,s)===null?unknown:covered(h,s)?green:far;
@@ -408,7 +410,6 @@
         palette.map((c,i)=>[c,['0%','Более 0–25%','Более 25–50%','Более 50–75%','Более 75–100%'][i]]).concat([[QUARTER_NONE,'Нет жилых домов']]);
       if(st===2 && unit==='blocks') entries=[[P.blue,'Охват вырос'],[P.red,'Охват снизился'],[P.white,'Без изменения'],[QUARTER_NONE,'Нет жилых домов или сопоставимых данных']];
       if(st===2 && unit==='homes') entries.push(['#b54253','Новый жилой дом']);
-      if(target!=='forest') entries.push(['#a2bb91','Существующий парк']);
       if(target!=='park') entries.push(['#789a84','Лесной фонд']);
       if(st && target!=='forest') entries.push(['#497a53','Проектный парк']);
       $('tg-garden').innerHTML=entries.map(e=>layerLeg(...e)).join('');
@@ -419,7 +420,7 @@
       if(!active()) return detail(f);
       const h=homes.get(f.id);
       if(f.kind==='building' && h) {
-        const value=s=>!s&&h[1]?'Дома ещё нет':time(h,s)===null?'Маршрут не найден':fmt(time(h,s))+' мин';
+        const value=s=>!s&&h[1]?'Дома ещё нет':!s&&target==='park'?'Парков нет':time(h,s)===null?'Маршрут не найден':fmt(time(h,s))+' мин';
         return '<b>'+safe(f.name)+'</b>'+row('Доступность до',target==='both'?'ближайшего парка или леса':target==='park'?'парков':'лесов')+row('Сейчас',value(0))+row('Мастер-план',value(1));
       }
       if(f.kind==='block') return '<b>'+safe(f.name)+'</b>'+row('Сейчас',describe(districts[0].get(f.id)))+row('Мастер-план',describe(districts[1].get(f.id)));
@@ -438,6 +439,11 @@
     addExistingServicesMap();
     mountGardenFramework();
     placeInfrastructureOnMap();
+    const previousColor=getColor;
+    getColor=f=>mode==='projects' && f.category==='playground' && !f.project ? null : previousColor(f);
+    const script=document.createElement('script');
+    script.src='./research/territory.js';
+    document.head.append(script);
     fixTree(document.documentElement);
     new MutationObserver(records => {
       for (const record of records) {
