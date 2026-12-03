@@ -816,7 +816,7 @@ document.addEventListener('keydown',e=>{if(page.hidden||viewer.hidden||e.altKey|
     new MutationObserver(placeChoice).observe(layers, {childList:true});
     function openFromAddress() {
       if (location.hash !== '#green-blue-framework') return;
-      document.querySelector('.projectMenu [data-project="garden"]')?.click();
+      document.querySelector('button[data-theme-tab="garden"]')?.click();
       activate(true);
       requestAnimationFrame(() => layout.scrollIntoView({block:'start'}));
     }
