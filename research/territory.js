@@ -98,6 +98,7 @@
   let data,pending,topic='services',selection='',colorBy='use';
   const topicButtons=Object.entries(topics).map(([k,name])=>[k,button(name,$('researchTopics'),()=>{topic=k;selection='';render()})]);
   function el(tag,attrs,parent=drawing){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);parent.append(n);return n}
+  function serviceLabel(name){return name.charAt(0).toLocaleUpperCase("ru-RU")+name.slice(1)}
   function select(label,values,current,change){const l=document.createElement('label');l.textContent=label;const s=document.createElement('select');for(const [v,n] of values)s.add(new Option(n,v));s.value=current;s.onchange=()=>change(s.value);l.append(s);filter.append(l)}
   function position(){
     // The survey coordinates use the existing school's projected location as their origin.
@@ -149,11 +150,25 @@
       const pts=transport?data.services.filter(r=>['bus_stop','train_station'].includes(r[4])):data.services;
       const kinds=[...new Set(pts.map(r=>r[2]))].sort();
       const lines=[['road','Местные дороги','#aaa49e'],['major','Региональные дороги','#aa655e'],['rail','Железные дороги','#5a6477']];
-      options(transport?'Вид связи':'Вид сервиса',[...(transport?lines.map(([k,n])=>[k,n]):[]),...kinds.map(k=>[k,k])]);
+      options(transport?'Вид связи':'Вид сервиса',[...(transport?lines.map(([k,n])=>[k,n]):[]),...kinds.map(k=>[k,serviceLabel(k)])]);
       if(transport){for(const [id,n,c] of lines){if(selection&&selection!==id)continue;legend.set(n,c);const arr=id==='rail'?data.railways:data.roads.filter(r=>(r[1]==='региональная')===(id==='major'));for(const [d] of arr){path(d,'none',c,id==='road'?.75:1.55);count++}}flush()}
-      for(const [x,y,k,cap] of pts){if(selection&&selection!==k)continue;const c=colors[kinds.indexOf(k)%colors.length];legend.set(k,c);const dot=el('circle',{cx:x,cy:y,r:8,style:'r:var(--point-r)',fill:c,stroke:'white','vector-effect':'non-scaling-stroke','stroke-width':1});el('title',{},dot).textContent=k+(cap!=null?' · Вместимость '+cap:'');count++;if(cap!=null){capacity+=Number(cap)||0;known++}}
+      for(const [x,y,k,cap] of pts){if(selection&&selection!==k)continue;const c=colors[kinds.indexOf(k)%colors.length];legend.set(serviceLabel(k),c);const dot=el('circle',{cx:x,cy:y,r:8,style:'r:var(--point-r)',fill:c,stroke:'white','vector-effect':'non-scaling-stroke','stroke-width':1});el('title',{},dot).textContent=serviceLabel(k)+(cap!=null?' · Вместимость '+cap:'');count++;if(cap!=null){capacity+=Number(cap)||0;known++}}
     }
-    flush();const list=$('researchLegend');list.replaceChildren();for(const [name,c] of legend){const r=document.createElement('div'),i=document.createElement('i');r.className='leg';i.className='sw';i.style.cssText='display:inline-block;width:17px;height:11px;background:'+c;if((topic==='services'&&(!coverage||name===D.cats[category]))||(topic==='transport'&&!['Местные дороги','Региональные дороги','Железные дороги'].includes(name))){i.style.width='10px';i.style.height='10px';i.style.borderRadius='50%'}r.append(i,document.createTextNode(name));list.append(r)}
+    flush();
+    const list=$('researchLegend');
+    list.replaceChildren();
+    for(const [name,color] of legend){
+      const row=document.createElement('div');
+      row.className='leg';
+      const point=topic==='services' && (!coverage || name===D.cats[category]) ||
+        topic==='transport' && !['Местные дороги','Региональные дороги','Железные дороги'].includes(name);
+      const symbol=el('svg',{width:20,height:16,viewBox:'0 0 20 16','aria-hidden':'true'},row);
+      symbol.style.flex='0 0 20px';
+      if(point)el('circle',{cx:10,cy:8,r:5,fill:color,stroke:'white','stroke-width':1},symbol);
+      else if(topic==='transport')el('line',{x1:1,y1:8,x2:19,y2:8,stroke:color,'stroke-width':2},symbol);
+      else el('rect',{x:1,y:3,width:18,height:10,fill:color},symbol);
+      row.append(document.createTextNode(name));list.append(row)
+    }
     $('researchCount').textContent='На карте: '+count.toLocaleString('ru-RU')+' объектов.'+(topic==='services'&&selection&&known?' Суммарная вместимость: '+capacity.toLocaleString('ru-RU')+' (данные для '+known+' объектов).':'');
     if(topic==='services'&&coverage&&blocks)$('researchCount').textContent='Доля жителей квартала, которые могут дойти до выбранного сервиса за 15 минут. Кварталы с населением: '+count+'.';
     refresh();
