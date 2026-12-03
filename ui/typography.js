@@ -276,7 +276,7 @@
     const homes = new Map();
     const districts = [new Map(), new Map()];
     const totals = [];
-    const palette = ['#d7dbe0','#c8d6e8','#94aacf','#627caf','#394980'];
+    const palette = [P.pink, P.coral, P.soft, P.mid, P.blue];
     const green = '#77a18c', far = '#c9bdba', unknown = '#a1a5aa', gain = '#485fa2', loss = '#cc3434';
     let target = 'park', unit = 'homes', limit = 15, areas = [], loading;
     const time = (h,s) => {
@@ -345,6 +345,15 @@
         recalculate(); repaint();
       };
     };
+    const refreshMap = refresh;
+    refresh = function() {
+      if (active()) mode = unit === 'blocks' ? (themeOptions.garden.st === 2 ? 'delta' : 'block') : 'projects';
+      refreshMap();
+    };
+    const outlines = drawTargetOutlines;
+    drawTargetOutlines = function() {
+      if (!active()) outlines();
+    };
     const previousColor=getColor;
     getColor=function(f) {
       if(!active()) return previousColor(f);
@@ -363,13 +372,14 @@
       if(f.kind==='block') {
         if(unit!=='blocks'||f.state!==s) return null;
         const p=share(districts[s].get(f.id));
-        if(p===null) return unknown;
+        if(p===null) return QUARTER_NONE;
         if(st===2) {
           const old=share(districts[0].get(f.id));
-          return old===null?unknown:p>old?gain:p<old?loss:'#d5d7d6';
+          return old===null?P.unknown:p>old?P.blue:p<old?P.red:P.white;
         }
         return palette[Math.ceil(p/25)];
       }
+      if(unit==='blocks' && ['ground','water','industrial_base','green','field','land','road','road_major','rail'].includes(f.kind)) return baseGetColor(f);
       if(['ground','water','road','rail','field','green'].includes(f.kind)) return previousColor(f);
       return null;
     };
@@ -378,7 +388,7 @@
       analysis();
       if(active()) for(const area of areas) {
         if((target==='both' || area.target===target) && (!area.project || themeOptions.garden.st!==0))
-          drawPack(area.pack,area.project?'#497a53':area.target==='forest'?'#789a84':'#a2bb91',.52);
+          drawPack(area.pack,area.project?'#497a53':area.target==='forest'?'#789a84':'#a2bb91',unit==='blocks'?.12:.52);
       }
     };
     const legend=thematicLegend;
@@ -388,7 +398,8 @@
       const st=themeOptions.garden.st;
       let entries=st===2?[[gain,'Охват вырос'],[loss,'Охват снизился'],['#d5d7d6','Без изменения'],[unknown,'Нет сопоставимых данных']]:
         unit==='homes'?[[green,'В пределах порога'],[far,'Дольше порога'],[unknown,'Маршрут не найден']]:
-        palette.map((c,i)=>[c,['0%','Более 0–25%','Более 25–50%','Более 50–75%','Более 75–100%'][i]]).concat([[unknown,'Нет жилых домов']]);
+        palette.map((c,i)=>[c,['0%','Более 0–25%','Более 25–50%','Более 50–75%','Более 75–100%'][i]]).concat([[QUARTER_NONE,'Нет жилых домов']]);
+      if(st===2 && unit==='blocks') entries=[[P.blue,'Охват вырос'],[P.red,'Охват снизился'],[P.white,'Без изменения'],[QUARTER_NONE,'Нет жилых домов или сопоставимых данных']];
       if(st===2 && unit==='homes') entries.push(['#b54253','Новый жилой дом']);
       if(target!=='forest') entries.push(['#a2bb91','Существующий парк']);
       if(target!=='park') entries.push(['#789a84','Лесной фонд']);
