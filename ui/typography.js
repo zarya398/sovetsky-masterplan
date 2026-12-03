@@ -442,7 +442,7 @@
     const previousColor=getColor;
     getColor=f=>mode==='projects' && f.category==='playground' && !f.project ? null : previousColor(f);
     const script=document.createElement('script');
-    script.src='./research/territory.js';
+    script.src='./research/territory.js?v=11e46a31';
     document.head.append(script);
     fixTree(document.documentElement);
     new MutationObserver(records => {
