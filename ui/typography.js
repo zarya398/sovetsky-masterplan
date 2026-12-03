@@ -279,7 +279,13 @@
     const palette = ['#d7dbe0','#c8d6e8','#94aacf','#627caf','#394980'];
     const green = '#77a18c', far = '#c9bdba', unknown = '#a1a5aa', gain = '#485fa2', loss = '#cc3434';
     let target = 'park', unit = 'homes', limit = 15, areas = [], loading;
-    const time = (h,s) => h[4][target === 'forest' ? 0 : s + 1];
+    const time = (h,s) => {
+      const forest = h[4][0], park = h[4][s + 1];
+      if (target === 'forest') return forest;
+      if (target === 'park') return park;
+      if (park == null || forest == null) return park ?? forest ?? null;
+      return Math.min(park, forest);
+    };
     const covered = (h,s) => time(h,s) !== null && time(h,s) <= limit;
     const share = pair => pair && pair[1] ? 100*pair[0]/pair[1] : null;
     const describe = p => share(p) === null ? 'Нет жилых домов' : fmt(share(p))+'% ('+p[0]+' из '+p[1]+')';
@@ -329,7 +335,7 @@
       if (k !== 'garden' || !active()) return;
       load();
       const controls = $('to-garden');
-      controls.innerHTML = '<div class="themeMapExtra"><label for="gb-target">Доступность до</label><select id="gb-target"><option value="park">Парков</option><option value="forest">Лесов</option></select><label for="gb-unit">Единица анализа</label><select id="gb-unit"><option value="homes">Жилые дома</option><option value="blocks">Кварталы</option></select><label for="gb-limit">Время пешком · <output id="gb-minutes"></output></label><input id="gb-limit" class="range" type="range" min="1" max="30" step="1"></div>';
+      controls.innerHTML = '<div class="themeMapExtra"><label for="gb-target">Доступность до</label><select id="gb-target"><option value="park">Парков</option><option value="forest">Лесов</option><option value="both">Парков и лесов</option></select><label for="gb-unit">Единица анализа</label><select id="gb-unit"><option value="homes">Жилые дома</option><option value="blocks">Кварталы</option></select><label for="gb-limit">Время пешком · <output id="gb-minutes"></output></label><input id="gb-limit" class="range" type="range" min="1" max="30" step="1"></div>';
       $('gb-target').value=target; $('gb-unit').value=unit; $('gb-limit').value=limit;
       $('gb-minutes').textContent=limit+' мин';
       controls.oninput = () => {
@@ -371,8 +377,8 @@
     drawThemeAnalysis=function(){
       analysis();
       if(active()) for(const area of areas) {
-        if(area.target===target && (!area.project || themeOptions.garden.st!==0))
-          drawPack(area.pack,area.project?'#497a53':'#a2bb91',.52);
+        if((target==='both' || area.target===target) && (!area.project || themeOptions.garden.st!==0))
+          drawPack(area.pack,area.project?'#497a53':area.target==='forest'?'#789a84':'#a2bb91',.52);
       }
     };
     const legend=thematicLegend;
@@ -384,8 +390,9 @@
         unit==='homes'?[[green,'В пределах порога'],[far,'Дольше порога'],[unknown,'Маршрут не найден']]:
         palette.map((c,i)=>[c,['0%','Более 0–25%','Более 25–50%','Более 50–75%','Более 75–100%'][i]]).concat([[unknown,'Нет жилых домов']]);
       if(st===2 && unit==='homes') entries.push(['#b54253','Новый жилой дом']);
-      entries.push(['#a2bb91',target==='park'?'Существующий парк':'Лесной фонд']);
-      if(st && target==='park') entries.push(['#497a53','Проектный парк']);
+      if(target!=='forest') entries.push(['#a2bb91','Существующий парк']);
+      if(target!=='park') entries.push(['#789a84','Лесной фонд']);
+      if(st && target!=='forest') entries.push(['#497a53','Проектный парк']);
       $('tg-garden').innerHTML=entries.map(e=>layerLeg(...e)).join('');
       $('tf-garden').textContent=homes.size?'Охват жилых домов за '+limit+' мин. Сейчас — '+describe(totals[0])+'. Мастер-план — '+describe(totals[1])+'. Расчёт по пешеходной сети, скорость 80 м/мин.':'Загрузка расчёта…';
     };
@@ -395,7 +402,7 @@
       const h=homes.get(f.id);
       if(f.kind==='building' && h) {
         const value=s=>!s&&h[1]?'Дома ещё нет':time(h,s)===null?'Маршрут не найден':fmt(time(h,s))+' мин';
-        return '<b>'+safe(f.name)+'</b>'+row('Доступность до',target==='park'?'парков':'лесов')+row('Сейчас',value(0))+row('Мастер-план',value(1));
+        return '<b>'+safe(f.name)+'</b>'+row('Доступность до',target==='both'?'ближайшего парка или леса':target==='park'?'парков':'лесов')+row('Сейчас',value(0))+row('Мастер-план',value(1));
       }
       if(f.kind==='block') return '<b>'+safe(f.name)+'</b>'+row('Сейчас',describe(districts[0].get(f.id)))+row('Мастер-план',describe(districts[1].get(f.id)));
       return detail(f);
