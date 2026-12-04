@@ -144,7 +144,7 @@
         const c=colorBy==='use'?(live?'#677ea2':'#b6afb0'):(!n?'#aaa':n===1?'#bdc9dc':n<=3?'#8a9ebf':n<=5?'#5e739d':'#34476c');legend.set(key,c);path(d,c,'#6d7175',.25);count++}
     }else if(topic==='landuse'){
       const names=new Map(data.landuse.map(r=>[r[1],r[2]]));options('Территориальная зона',[...names].sort().map(([k,n])=>[k,k+' · '+n]));
-      for(const [d,k,n] of data.landuse){if(selection&&k!==selection)continue;const c=landColors[k[0]]||'#aaa';legend.set(k+' · '+n,c);path(d,c,'#52595b',.65);count++}
+      for(const [d,k,n] of data.landuse){if(selection&&k!==selection)continue;const c=k==='Т3'?P.water:landColors[k[0]]||'#aaa';legend.set(k+' · '+n,c);path(d,c,k==='Т3'&&!selection?'none':'#52595b',.65);count++}
     }else{
       const transport=topic==='transport';
       const pts=transport?data.services.filter(r=>['bus_stop','train_station'].includes(r[4])):data.services;
