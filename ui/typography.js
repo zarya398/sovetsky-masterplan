@@ -436,13 +436,18 @@
     openLayer();
   }
   function start() {
+    // The port water-transport zone is part of the bay on the shared basemap.
+    for (const feature of D.features) {
+      if (feature.kind === 'land' && feature.zone === 'Т3') feature.kind = 'water';
+    }
+    refresh();
     addExistingServicesMap();
     mountGardenFramework();
     placeInfrastructureOnMap();
     const previousColor=getColor;
     getColor=f=>mode==='projects' && f.category==='playground' && !f.project ? null : previousColor(f);
     const script=document.createElement('script');
-    script.src='./research/territory.js?v=11e46a31';
+    script.src='./research/territory.js?v=ad8bae5a';
     document.head.append(script);
     fixTree(document.documentElement);
     new MutationObserver(records => {
