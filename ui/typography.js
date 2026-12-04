@@ -444,6 +444,21 @@
     addExistingServicesMap();
     mountGardenFramework();
     placeInfrastructureOnMap();
+    const drawMap = draw;
+    draw = function() {
+      drawMap();
+      const island = [[463.5927,4303.8701],[340.8148,4318.4312],[361.0847,4261.8013],[465.4464,4368.4307]];
+      ctx.save();
+      ctx.beginPath();
+      island.forEach(([x,y],i) => {
+        const point=proj(x,y);
+        i ? ctx.lineTo(...point) : ctx.moveTo(...point);
+      });
+      ctx.closePath();
+      ctx.fillStyle='#d4d9dc';
+      ctx.fill();
+      ctx.restore();
+    };
     const previousColor=getColor;
     getColor=f=>mode==='projects' && f.category==='playground' && !f.project ? null : previousColor(f);
     const script=document.createElement('script');
