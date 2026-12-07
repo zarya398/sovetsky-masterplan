@@ -190,6 +190,21 @@
   };
   injectTourism();
   new MutationObserver(injectTourism).observe(document.body,{childList:true,subtree:true});
+  const injectFeedMarket=()=>{
+    const page=document.querySelector('.themePage[data-theme-page="cluster"]');
+    const grid=page?.querySelector('.themeGrid');
+    if(!page||!grid||document.getElementById('industryFeedMarket'))return;
+    const section=document.createElement('section');
+    section.className='themeBlock themeWide';section.id='industryFeedMarket';
+    section.setAttribute('aria-labelledby','industryFeedMarketTitle');
+    section.innerHTML='<h3 id="industryFeedMarketTitle">Модель рынка кормов для аквакультуры</h3><p>Интерактивная пространственная модель конкуренции поставщиков кормов, спроса рыбоводных хозяйств и потенциальных зон сбыта в Карелии и Ленинградской области.</p><div class="feedMarketActions"><a class="themeAction" href="./industry/feed_market.html" target="_blank" rel="noopener">Открыть интерактивную модель ↗</a></div>';
+    grid.after(section);
+    const style=document.createElement('style');
+    style.textContent='#industryFeedMarket .feedMarketActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}#industryFeedMarket a.themeAction{display:inline-flex;align-items:center;text-decoration:none}';
+    document.head.append(style);
+  };
+  injectFeedMarket();
+  new MutationObserver(injectFeedMarket).observe(document.body,{childList:true,subtree:true});
   const hash=location.hash.slice(1);
   if(hash==='green-blue-framework'){lastTheme='garden';setPage('indicators')}
   else if(hash.startsWith('indicators-')&&themes.some(b=>b.dataset.themeTab===hash.slice(11))){lastTheme=hash.slice(11);navigate('indicators')}
