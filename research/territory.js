@@ -176,6 +176,17 @@
   async function load(){if(data){render();return}if(pending)return;pending=true;$('researchCount').textContent='Загрузка карт…';try{const r=await fetch('./research/territory.json.gz');if(!r.ok)throw Error();const raw=await r.blob();const bytes=new Uint8Array(await raw.slice(0,2).arrayBuffer());data=await new Response(bytes[0]===31&&bytes[1]===139?raw.stream().pipeThrough(new DecompressionStream('gzip')):raw).json();render()}catch{$('researchCount').textContent='Не удалось загрузить карты.';button('Повторить',$('researchCount'),load)}finally{pending=false}}
   const legendObserver=new ResizeObserver(()=>{if($('map').offsetWidth)draw()});
   for(const panel of document.querySelectorAll('#map > .mapLegendPanel'))legendObserver.observe(panel);
+  const quietPage=document.querySelector('.themePage[data-theme-page="quiet"]');
+  const quietGrid=quietPage?.querySelector('.themeGrid');
+  if(quietPage&&quietGrid&&!document.getElementById('tourismPotential')){
+    const section=document.createElement('section');
+    section.className='themeBlock tourismBlock';section.id='tourismPotential';
+    section.setAttribute('aria-labelledby','tourismPotentialTitle');
+    section.innerHTML='<h3 id="tourismPotentialTitle">Оценка туристического потенциала территории</h3><div id="tourismAssessment" aria-live="polite"><p class="themeNote">Загружаются проверенные расчёты туристического потенциала…</p></div>';
+    quietGrid.after(section);
+    const style=document.createElement('link');style.rel='stylesheet';style.href='./tourism/tourism.css';document.head.append(style);
+    const script=document.createElement('script');script.src='./tourism/tourism.js';document.head.append(script);
+  }
   const hash=location.hash.slice(1);
   if(hash==='green-blue-framework'){lastTheme='garden';setPage('indicators')}
   else if(hash.startsWith('indicators-')&&themes.some(b=>b.dataset.themeTab===hash.slice(11))){lastTheme=hash.slice(11);navigate('indicators')}
