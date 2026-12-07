@@ -25,12 +25,35 @@ body{background:#272727}main{max-width:1380px;padding:32px clamp(16px,3vw,48px) 
 <style>
 html.feed-market-embed,html.feed-market-embed body{width:100%;height:100%;min-width:0;overflow:hidden}
 html.feed-market-embed body{margin:0;background:#272727}
-html.feed-market-embed main{width:100%;max-width:none;height:100vh;min-height:0;margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden}
-html.feed-market-embed .skip,html.feed-market-embed .intro,html.feed-market-embed #calculator,html.feed-market-embed .assumptions,html.feed-market-embed .method{display:none!important}
-html.feed-market-embed main>section[aria-label="Карта поставщиков и покупателей"]{display:flex;flex:1;min-height:0;flex-direction:column;margin:0;padding:0}
+html.feed-market-embed main{width:100%;max-width:none;height:100%;min-height:0;margin:0;padding:0;display:block;overflow:hidden}
+html.feed-market-embed .skip,html.feed-market-embed .intro,html.feed-market-embed .method{display:none!important}
+html.feed-market-embed .feed-market-layout{display:grid;grid-template-columns:minmax(275px,340px) minmax(0,1fr);width:100%;height:100%;min-height:0}
+html.feed-market-embed .feed-market-sidebar{min-width:0;min-height:0;overflow:auto;background:#303030;border-right:1px solid #505050;padding:13px;color:#eee}
+html.feed-market-embed .feed-market-sidebar h2{font:400 18px/1.35 'Prosto Local','Prosto One',Arimo,Arial,sans-serif;color:#f0a29b;margin:0 0 11px}
+html.feed-market-embed .feed-market-back{display:block;width:100%;margin:0 0 14px;padding:8px 10px;text-align:left;background:#393939;color:#f9bbb2;border:1px solid #666;border-radius:0;font:14px Arimo,Arial,sans-serif}
+html.feed-market-embed .feed-market-back:hover{background:#cc3131;color:#fff;border-color:#cc3131}
+html.feed-market-embed #calculator,html.feed-market-embed .assumptions{display:block!important;margin:0 0 12px;padding:15px;background:#303030;border:1px solid #505050;border-top:3px solid #cc3131;border-radius:0}
+html.feed-market-embed .calc-heading{margin-bottom:15px}
+html.feed-market-embed .calc-heading h2{font-size:16px}
+html.feed-market-embed .segmented{width:100%}
+html.feed-market-embed .segmented button{flex:1;padding:8px 5px;font-size:12px}
+html.feed-market-embed .input-pair{grid-template-columns:minmax(0,1fr);gap:0}
+html.feed-market-embed .link-symbol{padding:6px;transform:rotate(90deg);font-size:20px}
+html.feed-market-embed .input-shell{padding:10px}
+html.feed-market-embed .input-shell input{font-size:25px}
+html.feed-market-embed .field-label{font-size:12px}
+html.feed-market-embed .field-help,html.feed-market-embed .calculation-note{font-size:12px}
+html.feed-market-embed .results{grid-template-columns:1fr 1fr;gap:14px;margin-top:15px;padding-top:15px}
+html.feed-market-embed .result.revenue{grid-column:1/-1}
+html.feed-market-embed .result .value{font-size:24px}
+html.feed-market-embed .result.revenue .value{font-size:30px}
+html.feed-market-embed .constants-grid{grid-template-columns:1fr;gap:13px}
+html.feed-market-embed .constant-footer{align-items:flex-start;flex-direction:column;gap:10px}
+html.feed-market-embed main>.feed-market-layout>section[aria-label="Карта поставщиков и покупателей"]{display:flex;min-width:0;min-height:0;flex-direction:column;margin:0;padding:0}
 html.feed-market-embed .map-wrap{display:flex;flex:1;min-height:0;height:auto;flex-direction:column;border-radius:0}
 html.feed-market-embed .map{flex:1;min-height:0;height:auto}
-html.feed-market-embed .legend{flex:none;margin:0;padding:7px 12px;background:#303030;color:#eee;border-top:1px solid #505050}
+html.feed-market-embed .legend{flex:none;margin:0;padding:7px 12px;background:#303030;color:#eee;border-top:1px solid #505050;gap:8px 16px;font-size:12px}
+@media(max-width:700px){html.feed-market-embed .feed-market-layout{grid-template-columns:minmax(0,40%) minmax(0,1fr)}html.feed-market-embed .feed-market-sidebar{padding:8px}html.feed-market-embed #calculator,html.feed-market-embed .assumptions{padding:10px}}
 </style>
 </head>
 <body>
@@ -238,5 +261,22 @@ $('resetConstants').addEventListener('click',()=>{for(const k of fields)$(k).val
 for(const p of DATA.plants){const b=document.createElement('button');b.type='button';b.textContent=p.name+(p.kind==='warehouse'?' · склад':'');b.addEventListener('click',()=>{mapView.focusPlant(p.id);$('map').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});});$('supplierList').appendChild(b);}
 window.FeedApp={setMode,update,getResult:()=>result,getMapState:()=>mapView.getState()};update();
 })();
+</script>
+<script>
+if(document.documentElement.classList.contains('feed-market-embed')){
+ const main=document.querySelector('main');
+ const mapSection=main?.querySelector('section[aria-label="Карта поставщиков и покупателей"]');
+ const calculator=document.getElementById('calculator');
+ const assumptions=document.getElementById('constantsDetails');
+ if(main&&mapSection&&calculator){
+  const layout=document.createElement('div');layout.className='feed-market-layout';
+  const sidebar=document.createElement('aside');sidebar.className='feed-market-sidebar';sidebar.setAttribute('aria-label','Настраиваемые параметры модели');
+  const back=document.createElement('button');back.type='button';back.className='feed-market-back';back.textContent='← Вернуться к слоям карты';back.addEventListener('click',()=>window.parent.postMessage({type:'feed-market-close'},location.origin));
+  const title=document.createElement('h2');title.textContent='Параметры модели';
+  sidebar.append(back,title,calculator);if(assumptions)sidebar.append(assumptions);
+  layout.append(sidebar,mapSection);main.append(layout);
+  requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
+ }
+}
 </script>
 </body></html>
