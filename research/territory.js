@@ -198,8 +198,8 @@
     if(b){b.classList.toggle('active',feedMarketActive);b.setAttribute('aria-pressed',String(feedMarketActive))}
     const p=document.querySelector('#tl-cluster .themeLayerExplain p');
     if(p)p.textContent=feedMarketActive?feedMarketStatus:'Размещение новых объектов данного направления относительно существующей застройки. В режиме изменения видны проектные объекты; нейтральная застройка — контекст.';
-    const controls=document.querySelector('#tl-cluster .themeLayerButtons');
-    controls?.querySelectorAll('button').forEach(x=>{if(x.id!==feedMarketButtonId){x.disabled=feedMarketActive;x.setAttribute('aria-disabled',String(feedMarketActive))}});
+    const controls=document.getElementById('tl-cluster');
+    controls?.querySelectorAll('button').forEach(x=>{if(x.id===feedMarketButtonId)return;const selected=!feedMarketActive&&x.dataset.tlayer===themeOptions.cluster.layer;x.disabled=feedMarketActive;x.classList.toggle('active',selected);x.setAttribute('aria-disabled',String(feedMarketActive));x.setAttribute('aria-pressed',String(selected))});
   }
   function setFeedMarketLayer(on){
     feedMarketActive=!!on;
@@ -223,7 +223,7 @@
   setupThemeControls=function(k){
     originalSetupThemeControls(k);
     if(k!=='cluster')return;
-    const controls=document.querySelector('#tl-cluster .themeLayerButtons');
+    const controls=document.getElementById('tl-cluster');
     if(!controls)return;
     let b=document.getElementById(feedMarketButtonId);
     if(!b){
