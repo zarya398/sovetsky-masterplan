@@ -1,0 +1,91 @@
+.tourismBlock{grid-column:1/-1;min-width:0}
+.tourismBlock>h3{margin-bottom:16px}
+#tourismAssessment{display:grid;gap:14px;color:#242b33}
+.tourismSource{display:flex;align-items:center;gap:9px;color:#66717c;font-size:12px;line-height:1.45}
+.tourismSourceMark{flex:none;padding:4px 8px;border-radius:20px;background:#e6eee9;color:#386b4d;font-size:10px;font-weight:700;letter-spacing:.06em}
+.tourismReconcile{padding:14px 16px;border:1px solid #ead3bd;border-left:4px solid #bf8054;border-radius:10px;background:#fbf6f0;font-size:13px;line-height:1.55}
+.tourismReconcile p{margin:5px 0 0}
+.tourismKpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tourismKpi{min-height:110px;padding:15px 16px;border:1px solid #e4e6e8;border-radius:12px;background:#fff;display:flex;flex-direction:column;gap:6px}
+.tourismKpi>span{font-size:12px;color:#66717c;line-height:1.35}
+.tourismKpi strong{font:400 27px/1.1 var(--display,"Prosto One",Arial,sans-serif);color:#4d5f79}
+.tourismKpi small{font-size:11px;color:#7a838b}
+.tourismKpiProject strong{color:#c77d72}.tourismKpiDelta strong{color:#39765a}
+.tourismPanel{padding:18px;border:1px solid #e4e6e8;border-radius:12px;background:#fff;min-width:0}
+.tourismSectionHeading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:15px}
+.tourismSectionHeading h4{margin:0 0 5px;font-size:17px;font-weight:600;color:#2d333b}
+.tourismSectionHeading p{margin:0;color:#6f7780;font-size:12px;line-height:1.5}
+.tourismIndexBars{display:grid;gap:12px}
+.tourismIndexRow{display:grid;grid-template-columns:minmax(155px,220px) 1fr 54px;gap:12px;align-items:center;font-size:12px;color:#4f5964}
+.tourismIndexRow>b{font-size:14px;color:#4d5f79}
+.tourismIndexRowProject>b{color:#bd736b}
+.tourismIndexTrack{height:13px;border-radius:10px;background:#eef0f2;overflow:hidden;position:relative;background-image:linear-gradient(to right,transparent 24.7%,#dfe3e6 25%,transparent 25.3%,transparent 49.7%,#dfe3e6 50%,transparent 50.3%,transparent 74.7%,#dfe3e6 75%,transparent 75.3%)}
+.tourismIndexTrack i{height:100%;display:block;background:#91a6cf;border-radius:10px}
+.tourismIndexRowProject .tourismIndexTrack i{background:#ed9b91}
+.tourismScale{margin:5px 64px 0 232px;display:flex;justify-content:space-between;color:#8a9198;font-size:10px}
+.tourismCaveat{margin:15px 0 0;padding-top:12px;border-top:1px solid #eceef0;color:#626d77;font-size:12px;line-height:1.55}
+.tourismMethod summary,.tourismCriteriaDetails>summary{cursor:pointer;font-size:14px;font-weight:600;color:#37404a}
+.tourismMethodBody{padding-top:12px;font-size:12px;line-height:1.6;color:#535d67}
+.tourismMethodBody>p:first-child{margin-top:0}
+.tourismFormula{margin:12px 0;padding:13px 15px;border-radius:8px;background:#f4f5f6;color:#303943;font:500 14px/1.6 Arimo,Arial,sans-serif;text-align:center}
+.tourismSmallNote{margin:12px 0 0;color:#79828a;font-size:11px;line-height:1.5}
+.tourismTableWrap{width:100%;overflow:auto}
+.tourismTable{width:100%;border-collapse:collapse;font-size:12px;line-height:1.45}
+.tourismTable th{padding:9px 10px;text-align:left;background:#f3f5f6;color:#5d6871;font-size:11px;font-weight:600;white-space:nowrap;border-bottom:1px solid #e1e5e8}
+.tourismTable td{padding:9px 10px;vertical-align:top;border-bottom:1px solid #eceef0;color:#39424b}
+.tourismTable tbody tr:last-child td{border-bottom:0}
+.tourismWeightTable{max-width:760px}
+.tourismLegend{display:flex;gap:16px;margin:-3px 0 10px;color:#67717b;font-size:11px}
+.tourismLegend span{display:inline-flex;align-items:center;gap:6px}
+.tourismSwatch{width:18px;height:7px;border-radius:4px;display:inline-block}
+.tourismSwatch.current{background:#91a6cf}.tourismSwatch.project{background:#ed9b91}
+.tourismChartWrap{width:100%;overflow:auto}
+.tourismCriteriaChart{display:block;max-width:none;height:auto;min-width:760px}
+.tourismCriteriaChart text{font-family:Arimo,Arial,sans-serif;fill:#59636d}
+.tourismCriteriaChart .chartScaleLabel{font-size:11px;fill:#89929a}
+.tourismCriteriaChart .chartName{font-size:11px}
+.tourismCriteriaChart .chartTrack{stroke:#edf0f2;stroke-width:6;stroke-linecap:round}
+.tourismCriteriaChart .chartCurrent{stroke:#91a6cf;stroke-width:7;stroke-linecap:round}
+.tourismCriteriaChart .chartProject{stroke:#ed9b91;stroke-width:7;stroke-linecap:round}
+.tourismCriteriaChart .chartValue{font-size:10px;font-weight:600}
+.tourismCriteriaDetails>summary{margin-bottom:12px}
+.tourismCriteriaTable{min-width:1000px}
+.tourismCriteriaTable th:nth-child(2){min-width:180px}
+.tourismCode{display:inline-block;padding:3px 6px;border-radius:5px;background:#eff2f5;color:#566984;font-weight:700}
+.tourismDataStatus{display:inline-block;padding:3px 6px;border-radius:12px;white-space:nowrap;font-size:10px}
+.tourismDataStatus.known{background:#e8f1eb;color:#397052}.tourismDataStatus.unknown{background:#f8eee5;color:#9b643b}
+.tourismEvidence summary{cursor:pointer;color:#4e6889;white-space:nowrap}
+.tourismEvidence>div{min-width:250px;max-width:430px;padding:8px 0;color:#616b74;line-height:1.6}
+.tourismTable .positive{color:#39765a;font-weight:600}.tourismTable .negative{color:#b85f56;font-weight:600}
+.tourismImpactList{display:grid;gap:0}
+.tourismImpact{display:grid;grid-template-columns:82px 1fr;gap:14px;padding:13px 0;border-top:1px solid #eceef0}
+.tourismImpact:first-child{border-top:0;padding-top:0}
+.tourismImpactValue{color:#39765a;font-size:18px;font-weight:700}
+.tourismImpactValue small{display:block;color:#858d95;font-size:10px;font-weight:400}
+.tourismImpactDown .tourismImpactValue{color:#b85f56}
+.tourismImpact h5{margin:0 0 5px;font-size:13px;color:#37404a}
+.tourismImpact h5 span{font-size:11px;font-weight:400;color:#737d85}
+.tourismImpact p{margin:0;color:#606a73;font-size:12px;line-height:1.55}
+.tourismMapLayout{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:12px;align-items:stretch}
+.tourismMapFrame{position:relative;min-width:0;overflow:hidden;border-radius:10px;border:1px solid #dfe5e7;background:#e7eef0}
+#tourismMapCanvas{display:block;width:100%;height:390px;touch-action:none;cursor:grab}
+#tourismMapCanvas:active{cursor:grabbing}
+.tourismMapControls{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 20px)}
+.tourismMapToggle{display:flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid #d8dee2;border-radius:20px;background:#fff;color:#45505b;font:500 11px/1 Arimo,Arial,sans-serif;cursor:pointer;box-shadow:0 2px 6px #00000012}
+.tourismMapToggle[aria-pressed="false"]{opacity:.55;background:#f0f1f2}
+.tourismMapToggle.priority{border-color:#7184a2}
+.tourismMapToggle i{width:9px;height:9px;border-radius:50%;background:var(--route-color)}
+.tourismMapTip{position:absolute;right:10px;bottom:10px;max-width:calc(100% - 20px);padding:6px 9px;border-radius:7px;background:#ffffffed;color:#56616b;font-size:10px;line-height:1.4;pointer-events:none}
+.tourismRouteList{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid #e5e8ea;border-radius:10px;background:#f8f9fa}
+.tourismRouteList>b{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:#6e7881}
+.tourismRouteList>strong{font:400 18px/1.3 var(--display,"Prosto One",Arial,sans-serif);color:#4d5f79}
+.tourismRouteList>span{font-size:12px;color:#49545e}
+.tourismRouteList>p{margin:2px 0;color:#707a83;font-size:11px;line-height:1.5}
+.tourismRouteTable{margin-top:13px;min-width:760px}
+.tourismRoutePriority td{background:#f8f9fb}
+.tourismRoutePriority td:first-child{font-weight:700;color:#4d5f79}
+.tourismConclusions ul{padding-left:19px;margin:0;color:#505b65;font-size:12px;line-height:1.65}
+.tourismConclusions li+li{margin-top:7px}
+.tourismError{padding:12px;border:1px solid #e8c1be;border-radius:8px;color:#a84840;background:#fdf4f3}
+@media(max-width:850px){.tourismKpis{grid-template-columns:repeat(2,minmax(0,1fr))}.tourismMapLayout{grid-template-columns:1fr}.tourismRouteList{display:grid;grid-template-columns:auto 1fr;align-items:center}.tourismRouteList>p{grid-column:1/-1}}
+@media(max-width:580px){.tourismPanel{padding:14px}.tourismIndexRow{grid-template-columns:1fr 44px;gap:7px}.tourismIndexRow>span{grid-column:1/-1}.tourismScale{margin:5px 51px 0 0}.tourismImpact{grid-template-columns:60px 1fr;gap:10px}.tourismKpi{min-height:100px;padding:12px}.tourismKpi strong{font-size:22px}#tourismMapCanvas{height:320px}.tourismSource{align-items:flex-start}}
