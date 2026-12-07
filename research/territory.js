@@ -192,7 +192,7 @@
   new MutationObserver(injectTourism).observe(document.body,{childList:true,subtree:true});
   let feedMarketActive=false,feedMarketFrame=null;
   const feedMarketButtonId='clusterFeedMarketLayerToggle';
-  const feedMarketStatus='Рыбоводные участки и поставщики кормов в Карелии и Ленинградской области. Отдельная региональная модельная карта.';
+  const feedMarketStatus='Рыбоводные участки и поставщики кормов в Карелии и Ленинградской области. Слева доступны настраиваемые параметры модели.';
   function updateFeedMarketButton(){
     const b=document.getElementById(feedMarketButtonId);
     if(b){b.classList.toggle('active',feedMarketActive);b.setAttribute('aria-pressed',String(feedMarketActive))}
@@ -204,7 +204,8 @@
   function setFeedMarketLayer(on){
     feedMarketActive=!!on;
     const mount=document.querySelector('.themePage[data-theme-page="cluster"] .themeMapMount');
-    if(feedMarketActive&&mount){
+    const layout=mount?.closest('.themeMapLayout');
+    if(feedMarketActive&&mount&&layout){
       if(!feedMarketFrame){
         feedMarketFrame=document.createElement('iframe');
         feedMarketFrame.id='clusterFeedMarketMap';
@@ -213,8 +214,8 @@
         feedMarketFrame.src='./industry/feed_market.html?embed=1';
         feedMarketFrame.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;z-index:20;background:#272727';
       }
-      mount.style.position='relative';
-      if(feedMarketFrame.parentNode!==mount)mount.append(feedMarketFrame);
+      layout.style.position='relative';
+      if(feedMarketFrame.parentNode!==layout)layout.append(feedMarketFrame);
       feedMarketFrame.style.display='block';
     }else if(feedMarketFrame)feedMarketFrame.style.display='none';
     updateFeedMarketButton();
@@ -239,6 +240,7 @@
   openTheme=function(k){if(k!=='cluster'&&feedMarketActive)setFeedMarketLayer(false);return feedMarketOpenTheme(k)};
   const feedMarketShowDocumentation=showDocumentation;
   showDocumentation=function(on){if(feedMarketActive)setFeedMarketLayer(false);return feedMarketShowDocumentation(on)};
+  window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='feed-market-close')setFeedMarketLayer(false)});
   const hash=location.hash.slice(1);
   if(hash==='green-blue-framework'){lastTheme='garden';setPage('indicators')}
   else if(hash.startsWith('indicators-')&&themes.some(b=>b.dataset.themeTab===hash.slice(11))){lastTheme=hash.slice(11);navigate('indicators')}
