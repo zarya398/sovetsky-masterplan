@@ -21,7 +21,18 @@ body{background:#272727}main{max-width:1380px;padding:32px clamp(16px,3vw,48px) 
 
 /* Light raster basemap under the analytical SVG overlay. */
 .tiles{filter:saturate(.25) brightness(1.05);z-index:1}.map #mapBase{z-index:0}.map #mapOverlay{z-index:2}.map-bottom{flex-wrap:wrap;font-size:.68rem}.map-top,.map-tools,.map-bottom{z-index:3}.map .site-dot,.map .plant-marker{pointer-events:auto}
-</style></head>
+</style><script>if(new URLSearchParams(location.search).get('embed')==='1')document.documentElement.classList.add('feed-market-embed');</script>
+<style>
+html.feed-market-embed,html.feed-market-embed body{width:100%;height:100%;min-width:0;overflow:hidden}
+html.feed-market-embed body{margin:0;background:#272727}
+html.feed-market-embed main{width:100%;max-width:none;height:100vh;min-height:0;margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden}
+html.feed-market-embed .skip,html.feed-market-embed .intro,html.feed-market-embed #calculator,html.feed-market-embed .assumptions,html.feed-market-embed .method{display:none!important}
+html.feed-market-embed main>section[aria-label="Карта поставщиков и покупателей"]{display:flex;flex:1;min-height:0;flex-direction:column;margin:0;padding:0}
+html.feed-market-embed .map-wrap{display:flex;flex:1;min-height:0;height:auto;flex-direction:column;border-radius:0}
+html.feed-market-embed .map{flex:1;min-height:0;height:auto}
+html.feed-market-embed .legend{flex:none;margin:0;padding:7px 12px;background:#303030;color:#eee;border-top:1px solid #505050}
+</style>
+</head>
 <body>
 <a class="skip" href="#calculator">Перейти к расчёту</a>
 <main>

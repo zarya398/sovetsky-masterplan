@@ -190,21 +190,55 @@
   };
   injectTourism();
   new MutationObserver(injectTourism).observe(document.body,{childList:true,subtree:true});
-  const injectFeedMarket=()=>{
-    const page=document.querySelector('.themePage[data-theme-page="cluster"]');
-    const grid=page?.querySelector('.themeGrid');
-    if(!page||!grid||document.getElementById('industryFeedMarket'))return;
-    const section=document.createElement('section');
-    section.className='themeBlock themeWide';section.id='industryFeedMarket';
-    section.setAttribute('aria-labelledby','industryFeedMarketTitle');
-    section.innerHTML='<h3 id="industryFeedMarketTitle">Модель рынка кормов для аквакультуры</h3><p>Интерактивная пространственная модель конкуренции поставщиков кормов, спроса рыбоводных хозяйств и потенциальных зон сбыта в Карелии и Ленинградской области.</p><div class="feedMarketActions"><a class="themeAction" href="./industry/feed_market.html" target="_blank" rel="noopener">Открыть интерактивную модель ↗</a></div>';
-    grid.after(section);
-    const style=document.createElement('style');
-    style.textContent='#industryFeedMarket .feedMarketActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}#industryFeedMarket a.themeAction{display:inline-flex;align-items:center;text-decoration:none}';
-    document.head.append(style);
+  let feedMarketActive=false,feedMarketFrame=null;
+  const feedMarketButtonId='clusterFeedMarketLayerToggle';
+  const feedMarketStatus='Рыбоводные участки и поставщики кормов в Карелии и Ленинградской области. Отдельная региональная модельная карта.';
+  function updateFeedMarketButton(){
+    const b=document.getElementById(feedMarketButtonId);
+    if(b){b.classList.toggle('active',feedMarketActive);b.setAttribute('aria-pressed',String(feedMarketActive))}
+    const p=document.querySelector('#tl-cluster .themeLayerExplain p');
+    if(p)p.textContent=feedMarketActive?feedMarketStatus:'Размещение новых объектов данного направления относительно существующей застройки. В режиме изменения видны проектные объекты; нейтральная застройка — контекст.';
+    const controls=document.querySelector('#tl-cluster .themeLayerButtons');
+    controls?.querySelectorAll('button').forEach(x=>{if(x.id!==feedMarketButtonId){x.disabled=feedMarketActive;x.setAttribute('aria-disabled',String(feedMarketActive))}});
+  }
+  function setFeedMarketLayer(on){
+    feedMarketActive=!!on;
+    const mount=document.querySelector('.themePage[data-theme-page="cluster"] .themeMapMount');
+    if(feedMarketActive&&mount){
+      if(!feedMarketFrame){
+        feedMarketFrame=document.createElement('iframe');
+        feedMarketFrame.id='clusterFeedMarketMap';
+        feedMarketFrame.title='Карта конкуренции поставщиков кормов и рыбоводных участков';
+        feedMarketFrame.loading='lazy';
+        feedMarketFrame.src='./industry/feed_market.html?embed=1';
+        feedMarketFrame.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;z-index:20;background:#272727';
+      }
+      mount.style.position='relative';
+      if(feedMarketFrame.parentNode!==mount)mount.append(feedMarketFrame);
+      feedMarketFrame.style.display='block';
+    }else if(feedMarketFrame)feedMarketFrame.style.display='none';
+    updateFeedMarketButton();
+  }
+  const originalSetupThemeControls=setupThemeControls;
+  setupThemeControls=function(k){
+    originalSetupThemeControls(k);
+    if(k!=='cluster')return;
+    const controls=document.querySelector('#tl-cluster .themeLayerButtons');
+    if(!controls)return;
+    let b=document.getElementById(feedMarketButtonId);
+    if(!b){
+      b=document.createElement('button');b.type='button';b.id=feedMarketButtonId;b.textContent='Рынок кормов';
+      b.addEventListener('click',()=>setFeedMarketLayer(!feedMarketActive));
+      controls.append(b);
+    }
+    updateFeedMarketButton();
   };
-  injectFeedMarket();
-  new MutationObserver(injectFeedMarket).observe(document.body,{childList:true,subtree:true});
+  const originalApplyTheme=applyTheme;
+  applyTheme=function(k){if(feedMarketActive)setFeedMarketLayer(false);return originalApplyTheme(k)};
+  const feedMarketOpenTheme=openTheme;
+  openTheme=function(k){if(k!=='cluster'&&feedMarketActive)setFeedMarketLayer(false);return feedMarketOpenTheme(k)};
+  const feedMarketShowDocumentation=showDocumentation;
+  showDocumentation=function(on){if(feedMarketActive)setFeedMarketLayer(false);return feedMarketShowDocumentation(on)};
   const hash=location.hash.slice(1);
   if(hash==='green-blue-framework'){lastTheme='garden';setPage('indicators')}
   else if(hash.startsWith('indicators-')&&themes.some(b=>b.dataset.themeTab===hash.slice(11))){lastTheme=hash.slice(11);navigate('indicators')}
