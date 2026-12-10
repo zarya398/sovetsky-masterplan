@@ -29,14 +29,15 @@
   const economyStyle=document.createElement('style');economyStyle.textContent='#themeResearch .urbanomyEmbed{padding:0;border:0;background:transparent}#themeResearch:has(.themePage[data-theme-page="urbanomy"]:not([hidden]))>.themeSources{display:none!important}#urbanomyFrame{display:block;width:100%;min-height:800px;height:1000px;border:1px solid #555;background:#272727}@media(max-width:720px){#urbanomyFrame{min-height:760px}}';document.head.append(economyStyle);
   let urbanomyOpen=false;
   const economyButton=button('Экономическая оценка',group,openUrbanomy);
+  const setEconomyActive=active=>{economyButton.classList.toggle('active',active);economyButton.setAttribute('aria-pressed',String(active))};
   function openUrbanomy(){
     leaveMap();showDocumentation(false);$('mapPage').hidden=true;$('documentation').hidden=true;$('themeResearch').hidden=false;group.hidden=false;document.querySelector('#themeResearch > .themeSources')?.setAttribute('hidden','');
     document.querySelectorAll('[data-theme-page]').forEach(el=>el.hidden=el!==economyPage);
-    document.querySelectorAll('.indicator-tabs button').forEach(b=>{const on=b===economyButton;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
+    document.querySelectorAll('.indicator-tabs button').forEach(b=>{const on=b===economyButton;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});setEconomyActive(true);
     for(const b of [study,home,metrics]){const on=b===metrics;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))}
     urbanomyOpen=true;history.replaceState(null,'','#indicators-urbanomy');window.scrollTo(0,0);
   }
-  group.addEventListener('click',e=>{if(e.target.closest('[data-theme-tab]')){urbanomyOpen=false;document.querySelector('#themeResearch > .themeSources')?.removeAttribute('hidden')}},true);
+  group.addEventListener('click',e=>{if(e.target.closest('[data-theme-tab]')){urbanomyOpen=false;setEconomyActive(false);document.querySelector('#themeResearch > .themeSources')?.removeAttribute('hidden')}},true);
   window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.type!=='urbanomy-resize')return;const frame=$('urbanomyFrame');const height=Number(e.data.height);if(frame&&Number.isFinite(height))frame.style.height=Math.max(800,Math.ceil(height))+'px'});
   const home=$('mapTab');home.querySelector('span').textContent='Сценарии развития территории';home.title='Проектные мероприятия мастер-плана';
   const study=button('Исследование территории',tabs,()=>navigate('research'));tabs.prepend(study);
@@ -44,14 +45,14 @@
   for(const hero of document.querySelectorAll('.themePage .themeEyebrow'))hero.textContent='Советское ГП / Расчетные показатели';
   let lastTheme='quiet';
   const setPage=section=>{
-    if(section!=='indicators'){urbanomyOpen=false;economyPage.hidden=true}
+    if(section!=='indicators'){urbanomyOpen=false;economyPage.hidden=true;setEconomyActive(false)}
     if(section!=='research')leaveMap();research.hidden=section!=='research';group.hidden=section!=='indicators';
     for(const [b,key] of [[study,'research'],[home,'scenarios'],[metrics,'indicators']]){
       b.classList.toggle('active',section===key);b.setAttribute('aria-pressed',String(section===key));
     }
   };
   function navigate(section){
-    urbanomyOpen=false;economyPage.hidden=true;
+    urbanomyOpen=false;economyPage.hidden=true;setEconomyActive(false);
     document.querySelector('#themeResearch > .themeSources')?.removeAttribute('hidden');
     if(section==='indicators'){openTheme(lastTheme);setPage(section)}
     else {showDocumentation(false);setPage(section);if(section==='research'){$('mapPage').hidden=true;enterMap();load()}else selectProject('all')}
