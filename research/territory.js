@@ -24,19 +24,19 @@
   tabs.querySelector(':scope > span')?.remove();
   const economyPage=document.createElement('article');
   economyPage.className='themePage';economyPage.dataset.themePage='urbanomy';economyPage.hidden=true;
-  economyPage.innerHTML='<div class="themeHero"><div class="themeEyebrow">Советское ГП / Расчётные показатели</div><h2>ЭКОНОМИЧЕСКАЯ ОЦЕНКА ТЕРРИТОРИИ</h2><p>Сценарное сравнение затрат, доходов и окупаемости по модели Urbanomy.</p></div><section class="themeBlock urbanomyEmbed"><iframe id="urbanomyFrame" title="Интерактивная экономическая оценка территории по модели Urbanomy" src="./economy/urbanomy.html" loading="lazy"></iframe></section>';
+  economyPage.innerHTML='<section class="urbanomyEmbed"><iframe id="urbanomyFrame" title="Интерактивная экономическая оценка территории по модели Urbanomy" src="./economy/urbanomy.html" loading="lazy"></iframe></section>';
   document.getElementById('themeResearch').append(economyPage);
   const economyStyle=document.createElement('style');economyStyle.textContent='#themeResearch .urbanomyEmbed{padding:0;border:0;background:transparent}#urbanomyFrame{display:block;width:100%;min-height:800px;height:1000px;border:1px solid #555;background:#272727}@media(max-width:720px){#urbanomyFrame{min-height:760px}}';document.head.append(economyStyle);
   let urbanomyOpen=false;
   const economyButton=button('Экономическая оценка',group,openUrbanomy);
   function openUrbanomy(){
-    leaveMap();showDocumentation(false);$('mapPage').hidden=true;$('documentation').hidden=true;$('themeResearch').hidden=false;group.hidden=false;
+    leaveMap();showDocumentation(false);$('mapPage').hidden=true;$('documentation').hidden=true;$('themeResearch').hidden=false;group.hidden=false;document.querySelector('#themeResearch > .themeSources')?.setAttribute('hidden','');
     document.querySelectorAll('[data-theme-page]').forEach(el=>el.hidden=el!==economyPage);
     document.querySelectorAll('.indicator-tabs button').forEach(b=>{const on=b===economyButton;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
     for(const b of [study,home,metrics]){const on=b===metrics;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))}
     urbanomyOpen=true;history.replaceState(null,'','#indicators-urbanomy');window.scrollTo(0,0);
   }
-  group.addEventListener('click',e=>{if(e.target.closest('[data-theme-tab]'))urbanomyOpen=false},true);
+  group.addEventListener('click',e=>{if(e.target.closest('[data-theme-tab]')){urbanomyOpen=false;document.querySelector('#themeResearch > .themeSources')?.removeAttribute('hidden')}},true);
   window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.type!=='urbanomy-resize')return;const frame=$('urbanomyFrame');const height=Number(e.data.height);if(frame&&Number.isFinite(height))frame.style.height=Math.max(800,Math.ceil(height))+'px'});
   const home=$('mapTab');home.querySelector('span').textContent='Сценарии развития территории';home.title='Проектные мероприятия мастер-плана';
   const study=button('Исследование территории',tabs,()=>navigate('research'));tabs.prepend(study);
@@ -52,6 +52,7 @@
   };
   function navigate(section){
     urbanomyOpen=false;economyPage.hidden=true;
+    document.querySelector('#themeResearch > .themeSources')?.removeAttribute('hidden');
     if(section==='indicators'){openTheme(lastTheme);setPage(section)}
     else {showDocumentation(false);setPage(section);if(section==='research'){$('mapPage').hidden=true;enterMap();load()}else selectProject('all')}
     history.replaceState(null,'','#'+section);window.scrollTo(0,0);
