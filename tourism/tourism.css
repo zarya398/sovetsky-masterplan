@@ -89,3 +89,7 @@
 .tourismError{padding:12px;border:1px solid #e8c1be;border-radius:8px;color:#a84840;background:#fdf4f3}
 @media(max-width:850px){.tourismKpis{grid-template-columns:repeat(2,minmax(0,1fr))}.tourismMapLayout{grid-template-columns:1fr}.tourismRouteList{display:grid;grid-template-columns:auto 1fr;align-items:center}.tourismRouteList>p{grid-column:1/-1}}
 @media(max-width:580px){.tourismPanel{padding:14px}.tourismIndexRow{grid-template-columns:1fr 44px;gap:7px}.tourismIndexRow>span{grid-column:1/-1}.tourismScale{margin:5px 51px 0 0}.tourismImpact{grid-template-columns:60px 1fr;gap:10px}.tourismKpi{min-height:100px;padding:12px}.tourismKpi strong{font-size:22px}#tourismMapCanvas{height:320px}.tourismSource{align-items:flex-start}}
+
+/* Экономическая вкладка компактнее; красная заливка остаётся только у выбранного раздела. */
+nav.indicator-tabs>button:last-child{padding:5px 8px!important;font-size:12px!important;line-height:1.2}
+nav.indicator-tabs:has(>button[data-theme-tab][aria-pressed="true"])>button:last-child{background:#363636!important;color:#fff!important;border-color:#666!important;box-shadow:none!important}
