@@ -15,7 +15,7 @@
   #researchDrawing{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
   #researchDrawing circle,#researchDrawing path:has(title){pointer-events:visiblePainted}
   #researchMap #projectMapTag{display:none!important}
-    .indicator-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px;background:#303030}.indicator-tabs button{color:white;background:#363636;border:1px solid #666;padding:8px}.indicator-tabs .active{background:#c63434}
+    .indicator-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px;background:#303030}.indicator-tabs button{color:white;background:#363636;border:1px solid #666;padding:8px}.indicator-tabs .economy-tab{padding:5px 8px;font-size:12px;line-height:1.2}.indicator-tabs .active{background:#c63434}
   [hidden]{display:none!important}@media(max-width:720px){.research-grid{grid-template-columns:1fr}#researchTopics{display:flex;flex-wrap:wrap;gap:4px}#researchTopics button{width:auto}.research-side{padding:10px}.research-side h3{margin:0}.research-key{max-width:45%}}
   `;document.head.append(css);
   function button(label,parent,action){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=action;parent.append(b);return b}
@@ -28,7 +28,7 @@
   document.getElementById('themeResearch').append(economyPage);
   const economyStyle=document.createElement('style');economyStyle.textContent='#themeResearch .urbanomyEmbed{padding:0;border:0;background:transparent}#themeResearch:has(.themePage[data-theme-page="urbanomy"]:not([hidden]))>.themeSources{display:none!important}#urbanomyFrame{display:block;width:100%;min-height:800px;height:1000px;border:1px solid #555;background:#272727}@media(max-width:720px){#urbanomyFrame{min-height:760px}}';document.head.append(economyStyle);
   let urbanomyOpen=false;
-  const economyButton=button('Экономическая оценка',group,openUrbanomy);
+  const economyButton=button('Экономическая оценка',group,openUrbanomy);economyButton.classList.add('economy-tab');
   const setEconomyActive=active=>{economyButton.classList.toggle('active',active);economyButton.setAttribute('aria-pressed',String(active))};
   function openUrbanomy(){
     leaveMap();showDocumentation(false);$('mapPage').hidden=true;$('documentation').hidden=true;$('themeResearch').hidden=false;group.hidden=false;document.querySelector('#themeResearch > .themeSources')?.setAttribute('hidden','');
