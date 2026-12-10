@@ -93,3 +93,5 @@
 /* Экономическая вкладка компактнее; красная заливка остаётся только у выбранного раздела. */
 nav.indicator-tabs>button:last-child{padding:5px 8px!important;font-size:12px!important;line-height:1.2}
 nav.indicator-tabs:has(>button[data-theme-tab][aria-pressed="true"])>button:last-child{background:#363636!important;color:#fff!important;border-color:#666!important;box-shadow:none!important}
+
+nav.indicator-tabs>button:last-child{height:auto!important;min-height:0!important;box-sizing:border-box}
