@@ -205,7 +205,7 @@
     section.setAttribute('aria-labelledby','tourismPotentialTitle');
     section.innerHTML='<h3 id="tourismPotentialTitle">Оценка туристического потенциала территории</h3><div id="tourismAssessment" aria-live="polite"><p class="themeNote">Загружаются проверенные расчёты туристического потенциала…</p></div>';
     quietGrid.after(section);
-    const style=document.createElement('link');style.rel='stylesheet';style.href='./tourism/tourism.css';document.head.append(style);
+    const style=document.createElement('link');style.rel='stylesheet';style.href='./tourism/tourism.css?v=09ed70ef';document.head.append(style);
     const script=document.createElement('script');script.src='./tourism/tourism.js';document.head.append(script);
   };
   injectTourism();
