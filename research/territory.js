@@ -26,7 +26,7 @@
   economyPage.className='themePage';economyPage.dataset.themePage='urbanomy';economyPage.hidden=true;
   economyPage.innerHTML='<section class="urbanomyEmbed"><iframe id="urbanomyFrame" title="Интерактивная экономическая оценка территории по модели Urbanomy" src="./economy/urbanomy.html" loading="lazy"></iframe></section>';
   document.getElementById('themeResearch').append(economyPage);
-  const economyStyle=document.createElement('style');economyStyle.textContent='#themeResearch .urbanomyEmbed{padding:0;border:0;background:transparent}#urbanomyFrame{display:block;width:100%;min-height:800px;height:1000px;border:1px solid #555;background:#272727}@media(max-width:720px){#urbanomyFrame{min-height:760px}}';document.head.append(economyStyle);
+  const economyStyle=document.createElement('style');economyStyle.textContent='#themeResearch .urbanomyEmbed{padding:0;border:0;background:transparent}#themeResearch:has(.themePage[data-theme-page="urbanomy"]:not([hidden]))>.themeSources{display:none!important}#urbanomyFrame{display:block;width:100%;min-height:800px;height:1000px;border:1px solid #555;background:#272727}@media(max-width:720px){#urbanomyFrame{min-height:760px}}';document.head.append(economyStyle);
   let urbanomyOpen=false;
   const economyButton=button('Экономическая оценка',group,openUrbanomy);
   function openUrbanomy(){
