@@ -42,6 +42,7 @@
   const home=$('mapTab');home.querySelector('span').textContent='Сценарии развития территории';home.title='Проектные мероприятия мастер-плана';
   const study=button('Исследование территории',tabs,()=>navigate('research'));tabs.prepend(study);
   const metrics=button('Расчетные показатели',tabs,()=>navigate('indicators'));
+  tabs.append(economyButton);
   for(const hero of document.querySelectorAll('.themePage .themeEyebrow'))hero.textContent='Советское ГП / Расчетные показатели';
   let lastTheme='quiet';
   const setPage=section=>{
