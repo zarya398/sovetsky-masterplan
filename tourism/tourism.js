@@ -7,18 +7,19 @@
   const signed = (n, digits = 2) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${fmt(Math.abs(n), digits)}`;
   const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 
-  fetch('tourism/assessment.json')
+  fetch('tourism/assessment.json?v=20261221-current-geometry')
     .then(r => { if (!r.ok) throw new Error('Не удалось загрузить расчётную таблицу.'); return r.json(); })
     .then(data => render(data))
     .catch(err => { root.innerHTML = `<p class="tourismError">${escapeHtml(err.message)}</p>`; });
 
   function render(data) {
-    const {index, blocks, criteria, routes} = data;
+    const {index, blocks, criteria, routes, archive_route_assessment_20261127: ranking, current_geometry: geometry} = data;
     const contribution = c => (c.scenario - c.now) * c.weight * 50;
     const deltaPct = (index.scenario / index.current - 1) * 100;
     root.innerHTML = `
       <div class="tourismSource"><span class="tourismSourceMark">ПРОВЕРЕНО</span><span>${escapeHtml(data.source)}</span></div>
-      <details class="tourismReconcile"><summary>Сверка с предварительной оценкой</summary><p>Значения 38,6 → 68,2 (прирост 29,6; +76,7%), указанные ранее, не подтверждаются последней проверенной таблицей. По ней индекс составляет <strong>${fmt(index.current)} → ${fmt(index.scenario)}</strong>: <strong>+${fmt(index.delta)} п.п.</strong> или <strong>+${fmt(deltaPct,1)}%</strong> к исходному значению.</p></details>
+      <p class="tourismSmallNote">${escapeHtml(data.assessment_note)}</p>
+      <details class="tourismReconcile"><summary>Архивная редакция оценки</summary><p>Значения 38,6 → 68,2 (прирост 29,6; +76,7%), указанные ранее, не подтверждаются последней проверенной таблицей. По ней индекс составляет <strong>${fmt(index.current)} → ${fmt(index.scenario)}</strong>: <strong>+${fmt(index.delta)} п.п.</strong> или <strong>+${fmt(deltaPct,1)}%</strong> к исходному значению.</p></details>
       <div class="tourismKpis" aria-label="Результат расчёта">
         <div class="tourismKpi"><span>Существующее положение</span><strong>${fmt(index.current)}</strong><small>из 100 баллов</small></div>
         <div class="tourismKpi tourismKpiProject"><span>Проектный сценарий</span><strong>${fmt(index.scenario)}</strong><small>из 100 баллов</small></div>
@@ -68,15 +69,16 @@
         <p class="tourismSmallNote">Отрицательный вклад шума отражает ухудшение модельного результата; это учтено в общей сумме. Вклады рассчитаны из тех же весов и значений, не являются отдельной оценкой эффекта проекта.</p>
       </section>
       <section class="tourismPanel tourismMapPanel">
-        <div class="tourismSectionHeading"><div><h4>Маршруты на карте</h4><p>Геометрия проектных водных маршрутов из GeoPackage от 27.11.2026</p></div></div>
-        <div class="tourismMapLayout"><div class="tourismMapFrame"><canvas id="tourismMapCanvas" aria-label="Интерактивная схема трёх проектных водных маршрутов"></canvas><div class="tourismMapControls" id="tourismMapControls"></div><div id="tourismMapTip" class="tourismMapTip" aria-live="polite">Перемещайте схему мышью; колёсико меняет масштаб.</div></div><aside class="tourismRouteList"><b>Приоритетный маршрут</b><strong>А — Семейный</strong><span>Индекс для аудитории: ${fmt(routes[0].audience_index,1)}</span><p>Он лидирует в расчёте по весам аудитории и сохраняет первое место при равных и альтернативных весах.</p></aside></div>
-        <div class="tourismTableWrap"><table class="tourismTable tourismRouteTable"><thead><tr><th>Маршрут</th><th>Длина, км</th><th>Максимальное плечо, км</th><th>Берег в пределах 300 м</th><th>Индекс аудитории</th><th>Равные веса</th><th>Удвоенные R1/R2</th></tr></thead><tbody>${routes.map(r => `<tr class="${r.code === 'A' ? 'tourismRoutePriority' : ''}"><td>${escapeHtml(r.name)}${r.code === 'A' ? ' · приоритетный' : ''}</td><td>${fmt(r.length_km,2)}</td><td>${fmt(r.max_leg_km,2)}</td><td>${fmt(r.shore_pct,1)}%</td><td>${fmt(r.audience_index,1)}</td><td>${fmt(r.equal_index,1)}</td><td>${fmt(r.safety_index,1)}</td></tr>`).join('')}</tbody></table></div>
-        <p class="tourismSmallNote">Схема использует геопривязанные линии маршрутов и контуры островов из проекта. Это проектные трассы, не подтверждение фактического состояния или доступности маршрутов.</p>
+        <div class="tourismSectionHeading"><div><h4>Актуальная маршрутная сеть</h4><p>3 водных маршрута · ${fmt(geometry.water_length_km,2)} км; ${geometry.trails_count} экотроп · ${fmt(geometry.trail_length_km,2)} км; ${geometry.piers_existing} существующих + ${geometry.piers_projected} проектных пирсов = ${geometry.piers_total}</p></div></div>
+        <details class="tourismMethod"><summary>Схема водных маршрутов</summary><div class="tourismMapLayout" style="margin-top:12px"><div class="tourismMapFrame"><canvas id="tourismMapCanvas" aria-label="Интерактивная схема трёх актуальных проектных водных маршрутов"></canvas><div class="tourismMapControls" id="tourismMapControls"></div><div id="tourismMapTip" class="tourismMapTip" aria-live="polite">Перемещайте схему мышью; колёсико меняет масштаб.</div></div><aside class="tourismRouteList"><b>Проектные пирсы</b><strong>10 новых · 2 существующих</strong><p>Маршрут B завершается у N03. P11 исключен; V11 — точка наблюдения.</p></aside></div></details>
+        <div class="tourismTableWrap"><table class="tourismTable"><thead><tr><th>Маршрут</th><th>Длина, км</th><th>Время при 4 км/ч, мин</th><th>Пирсы по маршруту</th></tr></thead><tbody>${routes.map(r => `<tr><td>${escapeHtml(r.name)}</td><td>${fmt(r.length_km,2)}</td><td>${fmt(r.water_minutes_4kmh,0)}</td><td>${escapeHtml(r.piers)}</td></tr>`).join('')}</tbody></table></div>
+        <p class="tourismSmallNote">Длины рассчитаны по актуальной геометрии основной карты (EPSG:32635). Материковый участок М01 — ${fmt(geometry.M01_length_km,2)} км. Время без остановок и возврата; доступность и возможность причаливания не подтверждены.</p>
+        <details class="tourismMethod"><summary>Архивная сравнительная оценка маршрутов от 27.11.2026</summary><p class="tourismSmallNote">Приоритет A установлен по геометрии и критериям архивной модели; рейтинг не пересчитан после уточнения трасс. Архивные длины здесь не являются текущей геометрией.</p><div class="tourismTableWrap"><table class="tourismTable tourismRouteTable"><thead><tr><th>Маршрут</th><th>Архивная длина, км</th><th>Максимальное плечо, км</th><th>Берег в пределах 300 м</th><th>Индекс аудитории</th><th>Равные веса</th><th>Удвоенные R1/R2</th></tr></thead><tbody>${ranking.map(r => `<tr class="${r.code === 'A' ? 'tourismRoutePriority' : ''}"><td>${escapeHtml(r.name)}${r.code === 'A' ? ' · приоритетный' : ''}</td><td>${fmt(r.length_km,2)}</td><td>${fmt(r.max_leg_km,2)}</td><td>${fmt(r.shore_pct,1)}%</td><td>${fmt(r.audience_index,1)}</td><td>${fmt(r.equal_index,1)}</td><td>${fmt(r.safety_index,1)}</td></tr>`).join('')}</tbody></table></div><p class="tourismSmallNote"><a href="./tourism/archive-2026-11-27/assessment.json" target="_blank" rel="noopener">Исходная расчетная таблица (архив)</a></p></details>
       </section>
       <section class="tourismPanel tourismConclusions"><div class="tourismSectionHeading"><div><h4>Выводы</h4></div></div><ul>
         <li>В проверенной редакции индекс растёт с ${fmt(index.current)} до ${fmt(index.scenario)} балла при полном выполнении проектных предпосылок.</li>
         <li>Наибольший положительный вклад связан с режимом тихого отдыха и маршрутной навигацией; шум в сценарном расчёте ухудшается и уменьшает общий прирост.</li>
-        <li>Маршрут A — приоритетный: ${fmt(routes[0].audience_index,1)} балла по весам аудитории против ${fmt(routes[1].audience_index,1)} у B и ${fmt(routes[2].audience_index,1)} у C.</li>
+        <li>В архивной оценке от 27.11.2026 маршрут A — приоритетный (${fmt(ranking[0].audience_index,1)} балла); после уточнения геометрии маршрутный рейтинг требует пересчета.</li>
         <li>Интервал неопределённости из-за пропусков включает нулевой или отрицательный прирост; результат следует считать предварительной сценарной оценкой до подтверждения неизвестных критериев и проверки экспертами.</li>
       </ul></section>
     `;
@@ -102,7 +104,7 @@
   }
   function impactText(c) {
     return ({
-      A1:'Сценарий включает 11 проектируемых пирсов, из них 5 на материке. Балл зависит от того, будут ли выходы общедоступными и оборудованными.',
+      A1:'Актуальная схема включает 10 проектируемых пирсов и 2 существующих. Балл зависит от подтверждения не менее 3 общедоступных оборудованных выходов; пирсы не приравниваются к выходам автоматически.',
       B1:'В исходной модели максимум сетки 43,49 дБА, в сценарии 46,17 дБА; оценка снижается с 1 до 0. Это модель, не натурное измерение.',
       B3:'Предложены правила немоторных экскурсий, тихих остановок, отказа от усиленной музыки и выноса мусора; вклад условен при их утверждении.',
       C2:'Единая навигация для маршрутов A/B/C и экотроп: обозначение входов, развилок и остановок.',
@@ -112,7 +114,7 @@
   }
 
   async function loadCompressedGeoJSON(name) {
-    const response = await fetch(`tourism/${name}.geojson.gz.b64`);
+    const response = await fetch(`tourism/${name}.geojson.gz.b64?v=20261221-current-geometry`);
     if (!response.ok) throw new Error('Не удалось загрузить геометрию маршрутов.');
     const encoded = await response.text();
     const bytes = Uint8Array.from(atob(encoded.trim()), char => char.charCodeAt(0));
@@ -178,7 +180,7 @@
         ctx.strokeStyle=colors[code] || '#62728f'; ctx.lineWidth=code==='A'?4:2.5; ctx.lineCap='round';ctx.lineJoin='round';ctx.globalAlpha=code==='A'?1:.86;ctx.stroke();ctx.globalAlpha=1;
       });
       ctx.setLineDash([]);
-      piersData.features.forEach(f=>{ const codes=String(f.properties['Маршруты']||'').split('/').map(x=>x.trim()).filter(x=>x in visible); const code=codes.find(x=>visible[x]); if(codes.length&&!code)return; const [x,y]=screen(f.geometry.coordinates); ctx.beginPath();ctx.arc(x,y,3.2,0,Math.PI*2);ctx.fillStyle=colors[code]||'#62728f';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke(); });
+      piersData.features.forEach(f=>{ const codes=String(f.properties['Маршруты']||'').split('/').map(x=>x.trim()).filter(x=>x in visible); const code=codes.find(x=>visible[x]); if(codes.length&&!code)return; const [x,y]=screen(f.geometry.coordinates); ctx.beginPath();ctx.arc(x,y,3.2,0,Math.PI*2);ctx.fillStyle=f.properties['Статус']==='Существующий'?'#62728f':colors[code]||'#cd3433';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke(); });
       ctx.fillStyle='#53616b';ctx.font='12px Arimo,Arial,sans-serif';ctx.fillText('Финский залив · проектные маршруты',14,size[1]-14);
     }
     canvas.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);});
@@ -188,7 +190,7 @@
     canvas.addEventListener('click',e=>{
       const rect=canvas.getBoundingClientRect(),p=[e.clientX-rect.left,e.clientY-rect.top]; let nearest=null,dist=Infinity;
       for(const f of features){const code=String(f.properties['Маршрут']);if(!visible[code])continue;const coords=f.geometry.coordinates;for(let i=1;i<coords.length;i++){const a=screen(coords[i-1]),b=screen(coords[i]),dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);if(d<dist){dist=d;nearest=code;}}}
-      if(nearest&&dist<14){tip.textContent=`${routeMeta[nearest].name} · ${fmt(routeMeta[nearest].length_km,2)} км · индекс аудитории ${fmt(routeMeta[nearest].audience_index,1)}`;}
+      if(nearest&&dist<14){tip.textContent=`${routeMeta[nearest].name} · ${fmt(routeMeta[nearest].length_km,2)} км · ${fmt(routeMeta[nearest].water_minutes_4kmh,0)} мин при 4 км/ч`;}
     });
     new ResizeObserver(resize).observe(canvas);
   }
