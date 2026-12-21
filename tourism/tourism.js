@@ -1,3 +1,37 @@
+// Wind conditions: load the independent model only when the visitor opens it.
+(() => {
+  const page = document.querySelector('.themePage[data-theme-page="quiet"]');
+  const potential = page?.querySelector('#tourismPotential');
+  if (!potential || document.getElementById('quietWindModel')) return;
+  const panel = document.createElement('section');
+  panel.id = 'quietWindModel';
+  panel.className = 'themeBlock tourismBlock';
+  panel.setAttribute('aria-labelledby', 'quietWindTitle');
+  panel.innerHTML = `<div class="tourismSectionHeading"><div><h3 id="quietWindTitle">Моделирование ветровых условий</h3><p>Интерактивная оценка защищенности берегов, акваторий и территорий от ветра.</p></div><a class="themeAction" href="./tourism/windsim.html" target="_blank" rel="noopener">На весь экран ↗</a></div>
+    <button class="themeAction" type="button" id="quietWindToggle" aria-expanded="false" aria-controls="quietWindFrameWrap">Открыть модель ↓</button>
+    <div id="quietWindFrameWrap" hidden style="margin-top:14px;min-width:0"></div>
+    <p class="themeNote">Направление, фоновая скорость, карта суши и воды, оценка скорости в точке. Модель относительной защищенности без калибровки по наблюдениям; не прогноз погоды и не натурные измерения.</p>`;
+  potential.before(panel);
+  const toggle = panel.querySelector('#quietWindToggle');
+  const wrap = panel.querySelector('#quietWindFrameWrap');
+  toggle.addEventListener('click', () => {
+    const open = wrap.hidden;
+    wrap.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = open ? 'Свернуть модель ↑' : 'Открыть модель ↓';
+    if (open && !wrap.firstElementChild) {
+      const frame = document.createElement('iframe');
+      frame.title = 'Интерактивная модель ветра Выборгского побережья';
+      frame.setAttribute('sandbox', 'allow-scripts allow-downloads allow-popups');
+      frame.src = './tourism/windsim.html';
+      frame.style.cssText = 'display:block;width:100%;height:clamp(580px,78vh,900px);border:0;border-radius:8px; background:#dbe9ee';
+      wrap.append(frame);
+    } else if (!open) {
+      wrap.replaceChildren();
+    }
+  });
+})();
+
 (() => {
   const root = document.getElementById('tourismAssessment');
   if (!root) return;
