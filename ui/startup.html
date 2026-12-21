@@ -1,0 +1,54 @@
+<style id="sovetsky-startup-css">
+html[data-sovetsky-boot]{background:#272727!important;overflow:hidden}
+html[data-sovetsky-boot] body{visibility:hidden!important}
+#sovetsky-startup{display:none}
+html[data-sovetsky-boot] #sovetsky-startup{visibility:visible!important;position:fixed;inset:0;z-index:2147483647;display:grid;place-content:center;justify-items:center;gap:14px;background:#272727;color:#f2f2f2;font:400 15px/1.5 system-ui,sans-serif;text-align:center;padding:24px}
+#sovetsky-startup strong{font-size:clamp(18px,3vw,26px);font-weight:600;letter-spacing:.045em;color:#f4b9b5}
+#sovetsky-startup .boot-line{width:120px;height:2px;background:#504848;overflow:hidden}
+#sovetsky-startup .boot-line::before{content:"";display:block;width:40%;height:100%;background:#cd3433;animation:sovetskyBoot 1.15s ease-in-out infinite alternate}
+@keyframes sovetskyBoot{from{transform:translateX(0)}to{transform:translateX(150%)}}
+@media(prefers-reduced-motion:reduce){#sovetsky-startup .boot-line::before{animation:none;width:100%}}
+#sovetsky-startup button{background:transparent;color:#fff;border:1px solid #999;padding:8px 14px;font:inherit;cursor:pointer}
+#sovetsky-startup button[hidden]{display:none!important}
+html[data-sovetsky-boot="error"] #sovetsky-startup .boot-line{display:none}
+</style>
+<script id="sovetsky-startup-js">
+(() => {
+  const root=document.documentElement;
+  root.dataset.sovetskyBoot='loading';
+  const tasks=[];
+  let settled=false, finishRequested=false;
+  function fail(){
+    if(settled)return;
+    root.dataset.sovetskyBoot='error';
+    const message=document.getElementById('startup-message');
+    if(message)message.textContent='Не удалось завершить загрузку карты.';
+    const retry=document.getElementById('startup-retry');
+    if(retry)retry.hidden=false;
+  }
+  function showRetry(){
+    const b=document.getElementById('startup-retry');if(b&&!settled)b.hidden=false;
+  }
+  const timer=setTimeout(showRetry,15000);
+  document.addEventListener('DOMContentLoaded',()=>{
+    if(!settled)setTimeout(()=>{if(!settled)fail()},45000);
+  },{once:true});
+  window.__sovetskyStartup={
+    track(p){if(!finishRequested)tasks.push(Promise.resolve(p));},
+    fail,
+    finish(){
+      if(finishRequested)return;
+      finishRequested=true;
+      Promise.allSettled(tasks).then(async()=>{
+        if(document.fonts?.ready)await Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,1500))]);
+        // Layout remains measurable during boot. Reveal only after the completed
+        // navigation and map render have passed through the next two frames.
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{
+          settled=true;clearTimeout(timer);delete root.dataset.sovetskyBoot;
+          document.getElementById('sovetsky-startup')?.remove();
+        }));
+      });
+    }
+  };
+})();
+</script>

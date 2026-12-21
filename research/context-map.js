@@ -3,9 +3,10 @@
    This context layer does not affect project data, selection, or calculations. */
 (() => {
   'use strict';
+  const ready=()=>window.dispatchEvent(new Event('sovetsky-context-ready'));
   const sharedMap=document.getElementById('map');
   const surface=document.getElementById('gl');
-  if(!sharedMap||!surface||document.getElementById('continuousContext'))return;
+  if(!sharedMap||!surface||document.getElementById('continuousContext')){ready();return;}
   const underlay=document.createElement('canvas');
   underlay.id='continuousContext';underlay.setAttribute('aria-hidden','true');
   underlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none';
@@ -44,5 +45,5 @@
     levels=data.levels;underlay.style.display='block';sharedMap.dataset.continuousContext='loaded';
     const label=sharedMap.querySelector('.hint span');if(label){label.innerHTML='EPSG:32635 · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a>';label.style.pointerEvents='auto';label.title='Фоновая подложка за границей расчетов: OpenFreeMap/OpenMapTiles, 14.12.2026. Территориальные показатели и проектные объекты не изменены.'}
     refresh();
-  }).catch(error=>{console.warn('Контекстная подложка не загружена; сохранена исходная карта',error);underlay.remove()});
+  }).catch(error=>{console.warn('Контекстная подложка не загружена; сохранена исходная карта',error);underlay.remove()}).finally(ready);
 })();

@@ -58,7 +58,7 @@
     urbanomyOpen=false;economyPage.hidden=true;setEconomyActive(false);
     document.querySelector('#themeResearch > .themeSources')?.removeAttribute('hidden');
     if(section==='indicators'){openTheme(lastTheme);setPage(section)}
-    else {showDocumentation(false);setPage(section);if(section==='research'){$('mapPage').hidden=true;enterMap();load()}else selectProject('all')}
+    else {showDocumentation(false);setPage(section);if(section==='research'){$('mapPage').hidden=true;enterMap();const request=load();window.__sovetskyStartup?.track(request)}else selectProject('all')}
     history.replaceState(null,'','#'+section);window.scrollTo(0,0);
   }
   home.onclick=()=>navigate('scenarios');
@@ -326,11 +326,17 @@
   for(const anchor of document.querySelectorAll('#presLibrary .presIntro, #documentation .docHero')){
     const note=document.createElement('p');note.className='themeNote';note.textContent=versionNote;anchor.append(note);
   }
-  const contextScript=document.createElement('script');contextScript.src='./research/context-map.js?v=20261221';document.head.append(contextScript);
+  const contextScript=document.createElement('script');contextScript.src='./research/context-map.js?v=20261221-startup';
+  if(window.__sovetskyStartup)window.__sovetskyStartup.track(new Promise(resolve=>{
+    window.addEventListener('sovetsky-context-ready',resolve,{once:true});
+    contextScript.addEventListener('error',resolve,{once:true});
+  }));
+  document.head.append(contextScript);
   const hash=location.hash.slice(1);
   if(hash==='indicators-urbanomy'){navigate('indicators');openUrbanomy()}
   else if(hash==='green-blue-framework'){lastTheme='garden';setPage('indicators')}
   else if(hash.startsWith('indicators-')&&themes.some(b=>b.dataset.themeTab===hash.slice(11))){lastTheme=hash.slice(11);navigate('indicators')}
   else if(['scenarios','indicators'].includes(hash))navigate(hash);
   else if(!hash||hash==='research')navigate('research');
+  window.__sovetskyStartup?.finish();
 })();
