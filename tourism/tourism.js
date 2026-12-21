@@ -70,7 +70,7 @@
       </section>
       <section class="tourismPanel tourismMapPanel">
         <div class="tourismSectionHeading"><div><h4>Актуальная маршрутная сеть</h4><p>3 водных маршрута · ${fmt(geometry.water_length_km,2)} км; ${geometry.trails_count} экотроп · ${fmt(geometry.trail_length_km,2)} км; ${geometry.piers_existing} существующих + ${geometry.piers_projected} проектных пирсов = ${geometry.piers_total}</p></div></div>
-        <details class="tourismMethod"><summary>Схема водных маршрутов</summary><div class="tourismMapLayout" style="margin-top:12px"><div class="tourismMapFrame"><canvas id="tourismMapCanvas" aria-label="Интерактивная схема трёх актуальных проектных водных маршрутов"></canvas><div class="tourismMapControls" id="tourismMapControls"></div><div id="tourismMapTip" class="tourismMapTip" aria-live="polite">Перемещайте схему мышью; колёсико меняет масштаб.</div></div><aside class="tourismRouteList"><b>Проектные пирсы</b><strong>10 новых · 2 существующих</strong><p>Маршрут B завершается у N03. P11 исключен; V11 — точка наблюдения.</p></aside></div></details>
+        <button type="button" class="themeAction" id="tourismRouteJump">Показать маршруты на общей карте ↑</button>
         <div class="tourismTableWrap"><table class="tourismTable"><thead><tr><th>Маршрут</th><th>Длина, км</th><th>Время при 4 км/ч, мин</th><th>Пирсы по маршруту</th></tr></thead><tbody>${routes.map(r => `<tr><td>${escapeHtml(r.name)}</td><td>${fmt(r.length_km,2)}</td><td>${fmt(r.water_minutes_4kmh,0)}</td><td>${escapeHtml(r.piers)}</td></tr>`).join('')}</tbody></table></div>
         <p class="tourismSmallNote">Длины рассчитаны по актуальной геометрии основной карты (EPSG:32635). Материковый участок М01 — ${fmt(geometry.M01_length_km,2)} км. Время без остановок и возврата; доступность и возможность причаливания не подтверждены.</p>
         <details class="tourismMethod"><summary>Архивная сравнительная оценка маршрутов от 27.11.2026</summary><p class="tourismSmallNote">Приоритет A установлен по геометрии и критериям архивной модели; рейтинг не пересчитан после уточнения трасс. Архивные длины здесь не являются текущей геометрией.</p><div class="tourismTableWrap"><table class="tourismTable tourismRouteTable"><thead><tr><th>Маршрут</th><th>Архивная длина, км</th><th>Максимальное плечо, км</th><th>Берег в пределах 300 м</th><th>Индекс аудитории</th><th>Равные веса</th><th>Удвоенные R1/R2</th></tr></thead><tbody>${ranking.map(r => `<tr class="${r.code === 'A' ? 'tourismRoutePriority' : ''}"><td>${escapeHtml(r.name)}${r.code === 'A' ? ' · приоритетный' : ''}</td><td>${fmt(r.length_km,2)}</td><td>${fmt(r.max_leg_km,2)}</td><td>${fmt(r.shore_pct,1)}%</td><td>${fmt(r.audience_index,1)}</td><td>${fmt(r.equal_index,1)}</td><td>${fmt(r.safety_index,1)}</td></tr>`).join('')}</tbody></table></div><p class="tourismSmallNote"><a href="./tourism/archive-2026-11-27/assessment.json" target="_blank" rel="noopener">Исходная расчетная таблица (архив)</a></p></details>
@@ -83,7 +83,7 @@
       </ul></section>
     `;
     drawCriteriaChart(root.querySelector('.tourismCriteriaChart'), criteria);
-    initTourismMap(data);
+    root.querySelector('#tourismRouteJump').addEventListener('click',()=>{themeOptions.quiet.layer='routes';applyTheme('quiet');themeFit('quiet');document.getElementById('tm-quiet').closest('.themeMapSection').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});});
   }
 
   function criteriaChart(data) {
@@ -113,85 +113,4 @@
     })[c.id] || c.scenario_evidence;
   }
 
-  async function loadCompressedGeoJSON(name) {
-    const response = await fetch(`tourism/${name}.geojson.gz.b64?v=20261221-current-geometry`);
-    if (!response.ok) throw new Error('Не удалось загрузить геометрию маршрутов.');
-    const encoded = await response.text();
-    const bytes = Uint8Array.from(atob(encoded.trim()), char => char.charCodeAt(0));
-    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-    return new Response(stream).json();
-  }
-
-  async function initTourismMap(data) {
-    const canvas = document.getElementById('tourismMapCanvas');
-    const ctx = canvas.getContext('2d');
-    const tip = document.getElementById('tourismMapTip');
-    const controls = document.getElementById('tourismMapControls');
-    const [routesData, islandsData, piersData] = await Promise.all(['routes','islands','piers'].map(loadCompressedGeoJSON));
-    const routeMeta = Object.fromEntries(data.routes.map(r => [r.code, r]));
-    const colors = {A:'#c6a052',B:'#2b3568',C:'#cd3433'};
-    const visible = {A:true,B:true,C:true};
-    for (const code of ['A','B','C']) {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = `tourismMapToggle ${code === 'A' ? 'priority' : ''}`; b.dataset.code = code;
-      b.innerHTML = `<i style="--route-color:${colors[code]}"></i>${escapeHtml(routeMeta[code].name)}`;
-      b.setAttribute('aria-pressed','true');
-      b.addEventListener('click', () => { visible[code] = !visible[code]; b.setAttribute('aria-pressed',String(visible[code])); paint(); });
-      controls.appendChild(b);
-    }
-    const features = routesData.features;
-    const points = [];
-    const addLineCoords = (coords) => coords.forEach(([lon,lat]) => points.push([lon*Math.cos(60*Math.PI/180),lat]));
-    features.forEach(f => addLineCoords(f.geometry.coordinates));
-    const islandPolys = islandsData.features;
-    function eachRing(g, cb) {
-      if (!g) return;
-      if (g.type === 'Polygon') g.coordinates.forEach(cb);
-      if (g.type === 'MultiPolygon') g.coordinates.forEach(poly => poly.forEach(cb));
-    }
-    islandPolys.forEach(f => eachRing(f.geometry,ring => addLineCoords(ring)));
-    const bounds = [[Math.min(...points.map(p=>p[0])),Math.min(...points.map(p=>p[1]))],[Math.max(...points.map(p=>p[0])),Math.max(...points.map(p=>p[1]))]];
-    let scale = 1, baseScale = 1, offset = [0,0], drag = null, dpr = 1, size = [1,1];
-    function resize() {
-      const rect = canvas.getBoundingClientRect(); dpr = window.devicePixelRatio || 1;
-      if(rect.width<3||rect.height<3)return;
-      size = [rect.width,rect.height];
-      canvas.width = Math.round(size[0]*dpr); canvas.height = Math.round(size[1]*dpr);
-      ctx.setTransform(dpr,0,0,dpr,0,0);
-      const base = Math.min((size[0]-28)/(bounds[1][0]-bounds[0][0]),(size[1]-28)/(bounds[1][1]-bounds[0][1]));
-      baseScale=scale=base; offset = [size[0]/2-(bounds[0][0]+bounds[1][0])/2*scale,size[1]/2+(bounds[0][1]+bounds[1][1])/2*scale];
-      paint();
-    }
-    const screen = ([lon,lat]) => [lon*Math.cos(60*Math.PI/180)*scale+offset[0],-lat*scale+offset[1]];
-    function drawRing(ring) {
-      ring.forEach((p,i) => {const [x,y]=screen(p); if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y);});
-      ctx.closePath();
-    }
-    function paint() {
-      if (!size[0] || !size[1]) return;
-      ctx.clearRect(0,0,size[0],size[1]);
-      ctx.fillStyle='#d4d9dc'; ctx.fillRect(0,0,size[0],size[1]);
-      ctx.fillStyle='#eef3ef'; ctx.strokeStyle='#bbc1c3'; ctx.lineWidth=1;
-      islandPolys.forEach(f => {ctx.beginPath();eachRing(f.geometry,drawRing);ctx.fill();ctx.stroke();});
-      ctx.setLineDash([7,5]);
-      features.forEach(f => {
-        const code = String(f.properties['Маршрут']); if (!visible[code]) return;
-        const coords = f.geometry.coordinates; ctx.beginPath(); coords.forEach((p,i)=>{const [x,y]=screen(p);if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y);});
-        ctx.strokeStyle=colors[code] || '#62728f'; ctx.lineWidth=code==='A'?4:2.5; ctx.lineCap='round';ctx.lineJoin='round';ctx.globalAlpha=code==='A'?1:.86;ctx.stroke();ctx.globalAlpha=1;
-      });
-      ctx.setLineDash([]);
-      piersData.features.forEach(f=>{ const codes=String(f.properties['Маршруты']||'').split('/').map(x=>x.trim()).filter(x=>x in visible); const code=codes.find(x=>visible[x]); if(codes.length&&!code)return; const [x,y]=screen(f.geometry.coordinates); ctx.beginPath();ctx.arc(x,y,3.2,0,Math.PI*2);ctx.fillStyle=f.properties['Статус']==='Существующий'?'#62728f':colors[code]||'#cd3433';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke(); });
-      ctx.fillStyle='#53616b';ctx.font='12px Arimo,Arial,sans-serif';ctx.fillText('Финский залив · проектные маршруты',14,size[1]-14);
-    }
-    canvas.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);});
-    canvas.addEventListener('pointermove',e=>{if(drag){offset[0]+=e.clientX-drag[0];offset[1]+=e.clientY-drag[1];drag=[e.clientX,e.clientY];paint();}});
-    canvas.addEventListener('pointerup',()=>drag=null);
-    canvas.addEventListener('wheel',e=>{e.preventDefault();const rect=canvas.getBoundingClientRect(),at=[e.clientX-rect.left,e.clientY-rect.top],old=scale;scale=Math.max(baseScale*.45,Math.min(baseScale*20,scale*(e.deltaY<0?1.12:.89)));offset=[at[0]-(at[0]-offset[0])*scale/old,at[1]-(at[1]-offset[1])*scale/old];paint();},{passive:false});
-    canvas.addEventListener('click',e=>{
-      const rect=canvas.getBoundingClientRect(),p=[e.clientX-rect.left,e.clientY-rect.top]; let nearest=null,dist=Infinity;
-      for(const f of features){const code=String(f.properties['Маршрут']);if(!visible[code])continue;const coords=f.geometry.coordinates;for(let i=1;i<coords.length;i++){const a=screen(coords[i-1]),b=screen(coords[i]),dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);if(d<dist){dist=d;nearest=code;}}}
-      if(nearest&&dist<14){tip.textContent=`${routeMeta[nearest].name} · ${fmt(routeMeta[nearest].length_km,2)} км · ${fmt(routeMeta[nearest].water_minutes_4kmh,0)} мин при 4 км/ч`;}
-    });
-    new ResizeObserver(resize).observe(canvas);
-  }
 })();

@@ -26,7 +26,7 @@
   tabs.querySelector(':scope > span')?.remove();
   const economyPage=document.createElement('article');
   economyPage.className='themePage';economyPage.dataset.themePage='urbanomy';economyPage.hidden=true;
-  economyPage.innerHTML='<section class="urbanomyEmbed"><iframe id="urbanomyFrame" title="Интерактивная экономическая оценка территории по модели Urbanomy" src="./economy/urbanomy.html?v=20261221-current-geometry" loading="lazy"></iframe></section>';
+  economyPage.innerHTML='<section class="urbanomyEmbed"><iframe id="urbanomyFrame" title="Интерактивная экономическая оценка территории по модели Urbanomy" src="./economy/urbanomy.html?v=20261221-continuous-context" loading="lazy"></iframe></section>';
   document.getElementById('themeResearch').append(economyPage);
   const economyStyle=document.createElement('style');economyStyle.textContent='#themeResearch .urbanomyEmbed{padding:0;border:0;background:transparent}#themeResearch:has(.themePage[data-theme-page="urbanomy"]:not([hidden]))>.themeSources{display:none!important}#urbanomyFrame{display:block;width:100%;min-height:800px;height:1000px;border:1px solid #555;background:#272727}@media(max-width:720px){#urbanomyFrame{min-height:760px}}';document.head.append(economyStyle);
   let urbanomyOpen=false;
@@ -209,7 +209,7 @@
     section.innerHTML='<h3 id="tourismPotentialTitle">Оценка туристического потенциала территории</h3><div id="tourismAssessment" aria-live="polite"><p class="themeNote">Загружаются проверенные расчёты туристического потенциала…</p></div>';
     quietGrid.after(section);
     const style=document.createElement('link');style.rel='stylesheet';style.href='./tourism/tourism.css?v=20261221-current-geometry';document.head.append(style);
-    const script=document.createElement('script');script.src='./tourism/tourism.js?v=20261221-current-geometry';document.head.append(script);
+    const script=document.createElement('script');script.src='./tourism/tourism.js?v=20261221-continuous-context';document.head.append(script);
   };
   injectTourism();
   new MutationObserver(injectTourism).observe(document.body,{childList:true,subtree:true});
@@ -274,6 +274,7 @@
   const windText='Модель относительной защищенности от ветра. Направление и скорость можно изменить. Результат не является прогнозом погоды или натурным измерением.';
   const windStyle=document.createElement('style');
   windStyle.textContent=`
+    @media(min-width:901px){.themeMapLayout{height:clamp(570px,70vh,780px);min-height:0!important;grid-template-rows:minmax(0,1fr)}.themeMapLayout>.themeMapControls,.themeMapLayout>.themeObjectPanel{height:100%;max-height:none;min-height:0}.themeMapLayout>.themeMapMount{height:100%}}
     .themeMapLayout.feedMarketMode>.themeMapControls,.themeMapLayout.windMode>.themeMapControls{grid-column:1;grid-row:1;min-height:0}
     .themeMapLayout.feedMarketMode>.themeMapMount,.themeMapLayout.windMode>.themeMapMount{visibility:hidden;grid-column:2;grid-row:1}
     .themeMapLayout.feedMarketMode>.themeObjectPanel,.themeMapLayout.windMode>.themeObjectPanel{visibility:hidden;grid-column:3;grid-row:1}
@@ -325,6 +326,7 @@
   for(const anchor of document.querySelectorAll('#presLibrary .presIntro, #documentation .docHero')){
     const note=document.createElement('p');note.className='themeNote';note.textContent=versionNote;anchor.append(note);
   }
+  const contextScript=document.createElement('script');contextScript.src='./research/context-map.js?v=20261221';document.head.append(contextScript);
   const hash=location.hash.slice(1);
   if(hash==='indicators-urbanomy'){navigate('indicators');openUrbanomy()}
   else if(hash==='green-blue-framework'){lastTheme='garden';setPage('indicators')}
