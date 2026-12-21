@@ -1,37 +1,3 @@
-// Wind conditions: load the independent model only when the visitor opens it.
-(() => {
-  const page = document.querySelector('.themePage[data-theme-page="quiet"]');
-  const potential = page?.querySelector('#tourismPotential');
-  if (!potential || document.getElementById('quietWindModel')) return;
-  const panel = document.createElement('section');
-  panel.id = 'quietWindModel';
-  panel.className = 'themeBlock tourismBlock';
-  panel.setAttribute('aria-labelledby', 'quietWindTitle');
-  panel.innerHTML = `<div class="tourismSectionHeading"><div><h3 id="quietWindTitle">Моделирование ветровых условий</h3><p>Интерактивная оценка защищенности берегов, акваторий и территорий от ветра.</p></div><a class="themeAction" href="./tourism/windsim.html" target="_blank" rel="noopener">На весь экран ↗</a></div>
-    <button class="themeAction" type="button" id="quietWindToggle" aria-expanded="false" aria-controls="quietWindFrameWrap">Открыть модель ↓</button>
-    <div id="quietWindFrameWrap" hidden style="margin-top:14px;min-width:0"></div>
-    <p class="themeNote">Направление, фоновая скорость, карта суши и воды, оценка скорости в точке. Модель относительной защищенности без калибровки по наблюдениям; не прогноз погоды и не натурные измерения.</p>`;
-  potential.before(panel);
-  const toggle = panel.querySelector('#quietWindToggle');
-  const wrap = panel.querySelector('#quietWindFrameWrap');
-  toggle.addEventListener('click', () => {
-    const open = wrap.hidden;
-    wrap.hidden = !open;
-    toggle.setAttribute('aria-expanded', String(open));
-    toggle.textContent = open ? 'Свернуть модель ↑' : 'Открыть модель ↓';
-    if (open && !wrap.firstElementChild) {
-      const frame = document.createElement('iframe');
-      frame.title = 'Интерактивная модель ветра Выборгского побережья';
-      frame.setAttribute('sandbox', 'allow-scripts allow-downloads allow-popups');
-      frame.src = './tourism/windsim.html';
-      frame.style.cssText = 'display:block;width:100%;height:clamp(580px,78vh,900px);border:0;border-radius:8px; background:#dbe9ee';
-      wrap.append(frame);
-    } else if (!open) {
-      wrap.replaceChildren();
-    }
-  });
-})();
-
 (() => {
   const root = document.getElementById('tourismAssessment');
   if (!root) return;
@@ -52,7 +18,7 @@
     const deltaPct = (index.scenario / index.current - 1) * 100;
     root.innerHTML = `
       <div class="tourismSource"><span class="tourismSourceMark">ПРОВЕРЕНО</span><span>${escapeHtml(data.source)}</span></div>
-      <aside class="tourismReconcile"><b>Сверка с предварительной оценкой</b><p>Значения 38,6 → 68,2 (прирост 29,6; +76,7%), указанные ранее, не подтверждаются последней проверенной таблицей. По ней индекс составляет <strong>${fmt(index.current)} → ${fmt(index.scenario)}</strong>: <strong>+${fmt(index.delta)} п.п.</strong> или <strong>+${fmt(deltaPct,1)}%</strong> к исходному значению.</p></aside>
+      <details class="tourismReconcile"><summary>Сверка с предварительной оценкой</summary><p>Значения 38,6 → 68,2 (прирост 29,6; +76,7%), указанные ранее, не подтверждаются последней проверенной таблицей. По ней индекс составляет <strong>${fmt(index.current)} → ${fmt(index.scenario)}</strong>: <strong>+${fmt(index.delta)} п.п.</strong> или <strong>+${fmt(deltaPct,1)}%</strong> к исходному значению.</p></details>
       <div class="tourismKpis" aria-label="Результат расчёта">
         <div class="tourismKpi"><span>Существующее положение</span><strong>${fmt(index.current)}</strong><small>из 100 баллов</small></div>
         <div class="tourismKpi tourismKpiProject"><span>Проектный сценарий</span><strong>${fmt(index.scenario)}</strong><small>из 100 баллов</small></div>
@@ -83,7 +49,7 @@
         <div class="tourismLegend"><span><i class="tourismSwatch current"></i>Сейчас</span><span><i class="tourismSwatch project"></i>Проект</span></div>
         <div class="tourismChartWrap"><svg class="tourismCriteriaChart" role="img" aria-label="Сравнительная диаграмма значений по 18 критериям" viewBox="0 0 920 ${criteria.length * 38 + 38}" preserveAspectRatio="xMinYMin meet">${criteriaChart(criteria)}</svg></div>
       </section>
-      <details class="tourismPanel tourismCriteriaDetails" open>
+      <details class="tourismPanel tourismCriteriaDetails">
         <summary>Все 18 критериев: веса, значения и основания</summary>
         <div class="tourismTableWrap"><table class="tourismTable tourismCriteriaTable"><thead><tr><th>Код</th><th>Критерий</th><th>Вес</th><th>Сейчас</th><th>Проект</th><th>Вклад в индекс, п.п.</th><th>Данные</th><th>Основание и правило оценки</th></tr></thead><tbody>${criteria.map(c => {
           const d = contribution(c);
@@ -154,15 +120,6 @@
     return new Response(stream).json();
   }
 
-  async function loadCompressedGeoJSON(name) {
-    const response = await fetch(`tourism/${name}.geojson.gz.b64`);
-    if (!response.ok) throw new Error('Не удалось загрузить геометрию маршрутов.');
-    const encoded = await response.text();
-    const bytes = Uint8Array.from(atob(encoded.trim()), char => char.charCodeAt(0));
-    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-    return new Response(stream).json();
-  }
-
   async function initTourismMap(data) {
     const canvas = document.getElementById('tourismMapCanvas');
     const ctx = canvas.getContext('2d');
@@ -170,7 +127,7 @@
     const controls = document.getElementById('tourismMapControls');
     const [routesData, islandsData, piersData] = await Promise.all(['routes','islands','piers'].map(loadCompressedGeoJSON));
     const routeMeta = Object.fromEntries(data.routes.map(r => [r.code, r]));
-    const colors = {A:'#455a78',B:'#d18c83',C:'#8798b5'};
+    const colors = {A:'#c6a052',B:'#2b3568',C:'#cd3433'};
     const visible = {A:true,B:true,C:true};
     for (const code of ['A','B','C']) {
       const b = document.createElement('button');
@@ -192,14 +149,15 @@
     }
     islandPolys.forEach(f => eachRing(f.geometry,ring => addLineCoords(ring)));
     const bounds = [[Math.min(...points.map(p=>p[0])),Math.min(...points.map(p=>p[1]))],[Math.max(...points.map(p=>p[0])),Math.max(...points.map(p=>p[1]))]];
-    let scale = 1, offset = [0,0], drag = null, dpr = 1, size = [1,1];
+    let scale = 1, baseScale = 1, offset = [0,0], drag = null, dpr = 1, size = [1,1];
     function resize() {
       const rect = canvas.getBoundingClientRect(); dpr = window.devicePixelRatio || 1;
-      size = [Math.max(rect.width,1),Math.max(rect.height,1)];
+      if(rect.width<3||rect.height<3)return;
+      size = [rect.width,rect.height];
       canvas.width = Math.round(size[0]*dpr); canvas.height = Math.round(size[1]*dpr);
       ctx.setTransform(dpr,0,0,dpr,0,0);
       const base = Math.min((size[0]-28)/(bounds[1][0]-bounds[0][0]),(size[1]-28)/(bounds[1][1]-bounds[0][1]));
-      scale = base; offset = [size[0]/2-(bounds[0][0]+bounds[1][0])/2*scale,size[1]/2+(bounds[0][1]+bounds[1][1])/2*scale];
+      baseScale=scale=base; offset = [size[0]/2-(bounds[0][0]+bounds[1][0])/2*scale,size[1]/2+(bounds[0][1]+bounds[1][1])/2*scale];
       paint();
     }
     const screen = ([lon,lat]) => [lon*Math.cos(60*Math.PI/180)*scale+offset[0],-lat*scale+offset[1]];
@@ -210,21 +168,23 @@
     function paint() {
       if (!size[0] || !size[1]) return;
       ctx.clearRect(0,0,size[0],size[1]);
-      ctx.fillStyle='#e7eef0'; ctx.fillRect(0,0,size[0],size[1]);
-      ctx.fillStyle='#f0eee7'; ctx.strokeStyle='#b9c3c2'; ctx.lineWidth=1;
+      ctx.fillStyle='#d4d9dc'; ctx.fillRect(0,0,size[0],size[1]);
+      ctx.fillStyle='#eef3ef'; ctx.strokeStyle='#bbc1c3'; ctx.lineWidth=1;
       islandPolys.forEach(f => {ctx.beginPath();eachRing(f.geometry,drawRing);ctx.fill();ctx.stroke();});
+      ctx.setLineDash([7,5]);
       features.forEach(f => {
         const code = String(f.properties['Маршрут']); if (!visible[code]) return;
         const coords = f.geometry.coordinates; ctx.beginPath(); coords.forEach((p,i)=>{const [x,y]=screen(p);if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y);});
         ctx.strokeStyle=colors[code] || '#62728f'; ctx.lineWidth=code==='A'?4:2.5; ctx.lineCap='round';ctx.lineJoin='round';ctx.globalAlpha=code==='A'?1:.86;ctx.stroke();ctx.globalAlpha=1;
       });
-      piersData.features.forEach(f=>{ const code=String(f.properties['Маршруты']||'').trim().split('/')[0].trim(); const [x,y]=screen(f.geometry.coordinates); ctx.beginPath();ctx.arc(x,y,3.2,0,Math.PI*2);ctx.fillStyle=colors[code]||'#62728f';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke(); });
+      ctx.setLineDash([]);
+      piersData.features.forEach(f=>{ const codes=String(f.properties['Маршруты']||'').split('/').map(x=>x.trim()).filter(x=>x in visible); const code=codes.find(x=>visible[x]); if(codes.length&&!code)return; const [x,y]=screen(f.geometry.coordinates); ctx.beginPath();ctx.arc(x,y,3.2,0,Math.PI*2);ctx.fillStyle=colors[code]||'#62728f';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke(); });
       ctx.fillStyle='#53616b';ctx.font='12px Arimo,Arial,sans-serif';ctx.fillText('Финский залив · проектные маршруты',14,size[1]-14);
     }
     canvas.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);});
     canvas.addEventListener('pointermove',e=>{if(drag){offset[0]+=e.clientX-drag[0];offset[1]+=e.clientY-drag[1];drag=[e.clientX,e.clientY];paint();}});
     canvas.addEventListener('pointerup',()=>drag=null);
-    canvas.addEventListener('wheel',e=>{e.preventDefault();const rect=canvas.getBoundingClientRect(),at=[e.clientX-rect.left,e.clientY-rect.top],old=scale;scale=Math.max(.6,Math.min(18,scale*(e.deltaY<0?1.12:.89)));offset=[at[0]-(at[0]-offset[0])*scale/old,at[1]-(at[1]-offset[1])*scale/old];paint();},{passive:false});
+    canvas.addEventListener('wheel',e=>{e.preventDefault();const rect=canvas.getBoundingClientRect(),at=[e.clientX-rect.left,e.clientY-rect.top],old=scale;scale=Math.max(baseScale*.45,Math.min(baseScale*20,scale*(e.deltaY<0?1.12:.89)));offset=[at[0]-(at[0]-offset[0])*scale/old,at[1]-(at[1]-offset[1])*scale/old];paint();},{passive:false});
     canvas.addEventListener('click',e=>{
       const rect=canvas.getBoundingClientRect(),p=[e.clientX-rect.left,e.clientY-rect.top]; let nearest=null,dist=Infinity;
       for(const f of features){const code=String(f.properties['Маршрут']);if(!visible[code])continue;const coords=f.geometry.coordinates;for(let i=1;i<coords.length;i++){const a=screen(coords[i-1]),b=screen(coords[i]),dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);if(d<dist){dist=d;nearest=code;}}}

@@ -15,9 +15,22 @@ section{padding:18px 0;border-top:1px solid #e4ebed}b{font-weight:600}.row,label
 .surface input:checked{background:#087d76}
 .surface input:before{content:"";display:block;width:12px;height:12px;border-radius:50%;background:white;transition:transform .15s}
 .surface input:checked:before{transform:translateX(14px)}
+
+/* Shared master-plan cartography and controls. The speed ramp remains a thematic legend. */
+body{font:13px/1.4 Arimo,Arial,sans-serif;color:#292929;background:#d4d9dc;flex-direction:row-reverse}
+aside{width:clamp(225px,28%,285px);padding:16px;background:#f4f4f4;border-left:1px solid #b5b5b5;border-right:0}
+main{min-width:0;background:#d4d9dc}header{font-weight:600;letter-spacing:0;font-size:15px;color:#cc3131;text-transform:uppercase;display:block;margin:0 0 12px}header svg,h1{display:none}
+small,.hint,p{color:#555;font-size:12px}section{padding:12px 0;border-top:1px solid #d5d5d5}
+button,select,input[type=number]{border-radius:0;border-color:#aaa;background:#fff}button:hover,select:hover{background:#e8e8e8}input,button,select{accent-color:#cc3131;color:#292929}
+#dial .on{background:#cc3131;border-color:#cc3131}#arrow,summary{color:#cc3131}#dial{grid-template-columns:repeat(3,34px)}#dial button{padding:5px 0}
+.surface input[type=checkbox]{appearance:auto;width:14px;height:14px;border:0;padding:0;background:transparent}.surface input:before{display:none}.surface input:checked{background:transparent}
+.float{border-radius:0;box-shadow:none;background:#fffffff4;border:1px solid #bdc3c4;padding:8px 10px}.tools{display:flex;left:12px;bottom:20px;right:auto;top:auto;padding:2px;gap:2px}.tools button{background:#fff;font-size:19px;width:32px;height:32px;border:0;padding:0}.tools button:hover{background:#dedede}
+#legend{bottom:20px;right:12px;left:auto;width:min(240px,calc(100% - 24px));font-size:12px}#bar{border-radius:0}#ticks{font-size:11px}
+#scale{bottom:116px;right:12px;color:#292929;border-color:#292929;font-size:11px}footer{color:#555;font:10px Arimo,Arial,sans-serif}#tip{font-family:Arimo,Arial,sans-serif}.status{top:12px;left:12px;font-size:12px}
+@media(max-width:740px){body{flex-direction:column-reverse}main,aside{width:100%}main{min-height:300px}aside{height:42dvh;max-height:300px;padding:12px 16px;border:0;border-top:1px solid #aaa}header{display:block}#legend{width:min(190px,calc(100% - 24px));bottom:18px}#scale{bottom:108px}#bar{height:9px}.tools{bottom:18px;left:7px}.tools button{width:28px;height:28px}.status{top:8px;left:8px}}
 </style>
 <aside>
-<header><svg width="33" height="24" viewBox="0 0 33 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2 7h15a3 3 0 1 0-3-3M6 12h21a4 4 0 1 0-4-4M2 17h15a3 3 0 1 1-3 3"/></svg>МОДЕЛЬ ВЕТРА</header>
+<header><svg width="33" height="24" viewBox="0 0 33 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2 7h15a3 3 0 1 0-3-3M6 12h21a4 4 0 1 0-4-4M2 17h15a3 3 0 1 1-3 3"/></svg>ПАРАМЕТРЫ ВЕТРА</header>
 <h1>Выборгское<br>побережье</h1>
 <select id="place" aria-label="Участок карты"><option>Три поселения</option><option>Приморское поселение</option><option selected>Советское поселение</option><option>Высоцкое поселение</option><option>Приморск · кварталы</option><option>Советский · кварталы</option><option>Высоцк · кварталы</option></select>
 <section><div class="row"><b>Ветер над заливом</b><input type="number" id="speed" min="0" max="40" step=".5" value="10" aria-label="Скорость в м/с">м/с</div>
@@ -314,17 +327,17 @@ function draw(){
   const row=Math.floor((top+y*m-g.y)/d);
   for(let x=0;x<W;x++){
    let col=sx[x],i=row*w+col,k=y*W+x;
-   if(col<0||col>=w||row<0||row>=h){pix[k]=0xfff1f5f5;continue}
+   if(col<0||col>=w||row<0||row>=h){pix[k]=0xffeae8e6;continue}
    const z=zone[i],c=land[i],water=c===1,forest=c===2&&obj;
-   let rgb=water?0xffeaded0:forest?0xffceded4:0xffe6edea;
+   let rgb=water?0xffdcd9d4:forest?0xffe3e9e0:0xffeff3ee;
    if(z&&(water?wet:dry)){
     const ar=colors[Math.min(1120,Math.round(flow[i]*(speed?1000:0)))];
     rgb=0xff000000|(ar[2]<<16)|(ar[1]<<8)|ar[0];
     if(forest&&((x+y)%8===0))rgb=0xff000000|(((rgb&0xfcfcfc)>>>2)*3);
-   }else if(z)rgb=water?0xffedcfa2:forest?0xffa4c89e:0xffdef2f5;
-   if(z&&((land[i-jump]===1)!==water||(land[i-w*jump]===1)!==water))rgb=0xff715138;
-   if(obj&&c>10)rgb=0xff483124;
-   if(edges&&(z!==zone[i-jump]||z!==zone[i-w*jump])&&(x+y)%8<6)rgb=0xff3d2412;
+   }else if(z)rgb=water?0xffdcd9d4:forest?0xffe3e9e0:0xffeff3ee;
+   if(z&&((land[i-jump]===1)!==water||(land[i-w*jump]===1)!==water))rgb=0xffc3c1bb;
+   if(obj&&c>10)rgb=0xffd0cbc5;
+   if(edges&&(z!==zone[i-jump]||z!==zone[i-w*jump])&&(x+y)%8<6)rgb=0xff777777;
    pix[k]=rgb;
   }
  }
@@ -334,11 +347,11 @@ function draw(){
   const u=(x-left)/m,v=(y-top)/m;
   if(m<6)continue;
   ctx.beginPath();ctx.arc(u,v,4,0,Math.PI*2);ctx.strokeStyle='white';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#153447';ctx.fill();
-  ctx.font='600 14px Segoe UI, sans-serif';ctx.lineWidth=4;ctx.strokeText(name,u+8,v);ctx.fillText(name,u+8,v);
+  ctx.font='600 13px Arimo, Arial, sans-serif';ctx.lineWidth=4;ctx.strokeText(name,u+8,v);ctx.fillText(name,u+8,v);
  }
   if(m>16&&m<165){
   ctx.save();ctx.translate((68500-left)/m,(44800-top)/m);ctx.rotate(1.05);
-  ctx.font='italic 13px Segoe UI, sans-serif';ctx.textAlign='center';ctx.lineWidth=3;
+  ctx.font='italic 12px Arimo, Arial, sans-serif';ctx.textAlign='center';ctx.lineWidth=3;
   ctx.strokeStyle='#ffffffcf';ctx.fillStyle='#21465b';
   ctx.strokeText('Бьёркезунд ≈',0,0);ctx.fillText('Бьёркезунд ≈',0,0);ctx.restore();
  }

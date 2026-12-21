@@ -7,6 +7,8 @@
   research.innerHTML=`<div class="themeHero"><div class="themeEyebrow">Советское ГП / Существующее положение</div><h2>Исследование территории</h2></div>
   <section class="themeMapSection"><div class="themeMapHeader"><h3>Тематические карты</h3></div><div class="research-grid"><aside class="themeMapControls"><h3>Слои карты</h3><div id="researchTopics" class="themeLayerButtons"></div><div class="themeLayerButtons"><button id="provisionMap">Охват жителей по кварталам →</button><button id="territoryExtent">Все поселение</button></div></aside><div id="researchMap" class="themeMapMount"></div></div><div id="researchCount" class="themeMapFooter" aria-live="polite"></div></section>`;
   const css=document.createElement('style');css.textContent=`
+  .themePage .themeHero>.themeAction[data-theme-map],.themePage .themeEyebrow{display:none!important}
+  .themePage .themeHero{padding:4px 0 12px!important;margin-bottom:12px!important}.themePage .themeHero h2{margin:0 0 6px!important}
   #territory{background:#272727;color:#eee;padding:24px clamp(12px,2.5vw,48px) 40px}
   #territory .themeHero{padding:10px 0 24px}#territory .themeHero h2{color:#f4b9b5}
   .research-grid{display:grid;grid-template-columns:clamp(210px,21%,310px) minmax(0,1fr)}
@@ -24,17 +26,17 @@
   tabs.querySelector(':scope > span')?.remove();
   const economyPage=document.createElement('article');
   economyPage.className='themePage';economyPage.dataset.themePage='urbanomy';economyPage.hidden=true;
-  economyPage.innerHTML='<section class="urbanomyEmbed"><iframe id="urbanomyFrame" title="Интерактивная экономическая оценка территории по модели Urbanomy" src="./economy/urbanomy.html?v=20261213-shared-basemap-dark-roads" loading="lazy"></iframe></section>';
+  economyPage.innerHTML='<section class="urbanomyEmbed"><iframe id="urbanomyFrame" title="Интерактивная экономическая оценка территории по модели Urbanomy" src="./economy/urbanomy.html?v=20261221-integrated" loading="lazy"></iframe></section>';
   document.getElementById('themeResearch').append(economyPage);
   const economyStyle=document.createElement('style');economyStyle.textContent='#themeResearch .urbanomyEmbed{padding:0;border:0;background:transparent}#themeResearch:has(.themePage[data-theme-page="urbanomy"]:not([hidden]))>.themeSources{display:none!important}#urbanomyFrame{display:block;width:100%;min-height:800px;height:1000px;border:1px solid #555;background:#272727}@media(max-width:720px){#urbanomyFrame{min-height:760px}}';document.head.append(economyStyle);
   let urbanomyOpen=false;
   const economyButton=button('Экономическая оценка',tabs,openUrbanomy);economyButton.classList.add('economy-tab');economyButton.setAttribute('aria-pressed','false');
   const setEconomyActive=active=>{economyButton.classList.toggle('active',active);economyButton.setAttribute('aria-pressed',String(active))};
   function openUrbanomy(){
-    leaveMap();showDocumentation(false);$('mapPage').hidden=true;$('documentation').hidden=true;$('themeResearch').hidden=false;group.hidden=false;document.querySelector('#themeResearch > .themeSources')?.setAttribute('hidden','');
+    leaveMap();showDocumentation(false);$('mapPage').hidden=true;$('documentation').hidden=true;$('themeResearch').hidden=false;group.hidden=true;document.querySelector('#themeResearch > .themeSources')?.setAttribute('hidden','');
     document.querySelectorAll('[data-theme-page]').forEach(el=>el.hidden=el!==economyPage);
     themes.forEach(b=>{b.classList.remove('active');b.setAttribute('aria-pressed','false')});setEconomyActive(true);
-    for(const b of [study,home,metrics]){const on=b===metrics;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))}
+    for(const b of [study,home,metrics]){const on=false;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))}
     urbanomyOpen=true;history.replaceState(null,'','#indicators-urbanomy');window.scrollTo(0,0);
   }
   group.addEventListener('click',e=>{if(e.target.closest('[data-theme-tab]')){urbanomyOpen=false;setEconomyActive(false);document.querySelector('#themeResearch > .themeSources')?.removeAttribute('hidden')}},true);
@@ -206,21 +208,21 @@
     section.setAttribute('aria-labelledby','tourismPotentialTitle');
     section.innerHTML='<h3 id="tourismPotentialTitle">Оценка туристического потенциала территории</h3><div id="tourismAssessment" aria-live="polite"><p class="themeNote">Загружаются проверенные расчёты туристического потенциала…</p></div>';
     quietGrid.after(section);
-    const style=document.createElement('link');style.rel='stylesheet';style.href='./tourism/tourism.css?v=compact-height-20261210';document.head.append(style);
-    const script=document.createElement('script');script.src='./tourism/tourism.js';document.head.append(script);
+    const style=document.createElement('link');style.rel='stylesheet';style.href='./tourism/tourism.css?v=20261221-integrated';document.head.append(style);
+    const script=document.createElement('script');script.src='./tourism/tourism.js?v=20261221-integrated';document.head.append(script);
   };
   injectTourism();
   new MutationObserver(injectTourism).observe(document.body,{childList:true,subtree:true});
   let feedMarketActive=false,feedMarketFrame=null;
   const feedMarketButtonId='clusterFeedMarketLayerToggle';
-  const feedMarketStatus='Рыбоводные участки и поставщики кормов в Карелии и Ленинградской области. Слева доступны настраиваемые параметры модели.';
+  const feedMarketStatus='Рыбоводные участки и поставщики кормов в Карелии и Ленинградской области. Справа доступны настраиваемые параметры модели.';
   function updateFeedMarketButton(){
     const b=document.getElementById(feedMarketButtonId);
     if(b){b.classList.toggle('active',feedMarketActive);b.setAttribute('aria-pressed',String(feedMarketActive))}
     const p=document.querySelector('#tl-cluster .themeLayerExplain p');
-    if(p)p.textContent=feedMarketActive?feedMarketStatus:'Размещение новых объектов данного направления относительно существующей застройки. В режиме изменения видны проектные объекты; нейтральная застройка — контекст.';
+    if(p&&feedMarketActive)p.textContent=feedMarketStatus;
     const controls=document.getElementById('tl-cluster');
-    controls?.querySelectorAll('button').forEach(x=>{if(x.id===feedMarketButtonId)return;const selected=!feedMarketActive&&x.dataset.tlayer===themeOptions.cluster.layer;x.disabled=feedMarketActive;x.classList.toggle('active',selected);x.setAttribute('aria-disabled',String(feedMarketActive));x.setAttribute('aria-pressed',String(selected))});
+    controls?.querySelectorAll('button').forEach(x=>{if(x.id===feedMarketButtonId)return;const selected=!feedMarketActive&&x.dataset.tlayer===themeOptions.cluster.layer;x.classList.toggle('active',selected);x.setAttribute('aria-pressed',String(selected))});
   }
   function setFeedMarketLayer(on){
     feedMarketActive=!!on;
@@ -232,13 +234,15 @@
         feedMarketFrame.id='clusterFeedMarketMap';
         feedMarketFrame.title='Карта конкуренции поставщиков кормов и рыбоводных участков';
         feedMarketFrame.loading='lazy';
-        feedMarketFrame.src='./industry/feed_market.html?embed=1';
-        feedMarketFrame.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;z-index:20;background:#272727';
+        feedMarketFrame.src='./industry/feed_market.html?embed=1&v=20261221-integrated';
+        feedMarketFrame.style.cssText='width:100%;border:0;background:#d4d9dc';
       }
-      layout.style.position='relative';
       if(feedMarketFrame.parentNode!==layout)layout.append(feedMarketFrame);
-      feedMarketFrame.style.display='block';
-    }else if(feedMarketFrame)feedMarketFrame.style.display='none';
+      feedMarketFrame.hidden=false;
+    }else if(feedMarketFrame)feedMarketFrame.hidden=true;
+    layout?.classList.toggle('feedMarketMode',feedMarketActive);
+    document.querySelectorAll('#ts-cluster button').forEach(b=>{b.disabled=feedMarketActive;b.title=feedMarketActive?'Модель рынка кормов не разделяет состояния':''});
+    if(feedMarketActive)document.getElementById('tf-cluster').textContent='Расчетная модель распределения спроса и цены кормов, не прогноз фактических продаж.';
     updateFeedMarketButton();
   }
   const originalSetupThemeControls=setupThemeControls;
@@ -250,8 +254,8 @@
     let b=document.getElementById(feedMarketButtonId);
     if(!b){
       b=document.createElement('button');b.type='button';b.id=feedMarketButtonId;b.textContent='Рынок кормов';
-      b.addEventListener('click',()=>setFeedMarketLayer(!feedMarketActive));
-      controls.append(b);
+      b.addEventListener('click',()=>{if(feedMarketActive){setFeedMarketLayer(false);applyTheme('cluster')}else setFeedMarketLayer(true)});
+      controls.insertBefore(b,controls.querySelector('.themeLayerExplain'));
     }
     updateFeedMarketButton();
   };
@@ -261,7 +265,61 @@
   openTheme=function(k){if(k!=='cluster'&&feedMarketActive)setFeedMarketLayer(false);return feedMarketOpenTheme(k)};
   const feedMarketShowDocumentation=showDocumentation;
   showDocumentation=function(on){if(feedMarketActive)setFeedMarketLayer(false);return feedMarketShowDocumentation(on)};
-  window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='feed-market-close')setFeedMarketLayer(false)});
+  window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='feed-market-close'){setFeedMarketLayer(false);applyTheme('cluster')}});
+  // Wind is a selectable spatial-analysis layer, not a second map below the page.
+  const windId='quietWindLayerToggle';
+  const windLayout=document.getElementById('tm-quiet').closest('.themeMapLayout');
+  const windSection=windLayout.closest('.themeMapSection');
+  let windActive=false, windFrame=null;
+  const windText='Модель относительной защищенности от ветра. Направление и скорость можно изменить. Результат не является прогнозом погоды или натурным измерением.';
+  const windStyle=document.createElement('style');
+  windStyle.textContent=`
+    .themeMapLayout.feedMarketMode>.themeMapControls,.themeMapLayout.windMode>.themeMapControls{grid-column:1;grid-row:1;min-height:0}
+    .themeMapLayout.feedMarketMode>.themeMapMount,.themeMapLayout.windMode>.themeMapMount{visibility:hidden;grid-column:2;grid-row:1}
+    .themeMapLayout.feedMarketMode>.themeObjectPanel,.themeMapLayout.windMode>.themeObjectPanel{visibility:hidden;grid-column:3;grid-row:1}
+    .themeMapLayout.feedMarketMode #to-cluster,.themeMapLayout.feedMarketMode #tx-cluster,.themeMapLayout.feedMarketMode .themeMapLegend,.themeMapLayout.windMode #to-quiet,.themeMapLayout.windMode #tx-quiet,.themeMapLayout.windMode .themeMapLegend{display:none!important}
+    #clusterFeedMarketMap:not([hidden]),#quietWindMap{display:block;grid-column:2/-1;grid-row:1;width:100%;height:clamp(570px,70vh,780px);border:0;background:#d4d9dc;min-width:0;z-index:2}
+    #ts-cluster button:disabled,#ts-quiet button:disabled{opacity:.55;cursor:default}
+    @media(max-width:900px){#clusterFeedMarketMap:not([hidden]),#quietWindMap{grid-column:1;grid-row:2;height:700px}.themeMapLayout.feedMarketMode,.themeMapLayout.windMode{grid-template-columns:1fr!important}.themeMapLayout.feedMarketMode>.themeMapMount,.themeMapLayout.windMode>.themeMapMount{grid-column:1;grid-row:2;height:700px}.themeMapLayout.feedMarketMode>.themeObjectPanel,.themeMapLayout.windMode>.themeObjectPanel{display:none!important}}
+  `;document.head.append(windStyle);
+  function updateWindButton(){
+    const b=document.getElementById(windId);if(!b)return;
+    b.classList.toggle('active',windActive);b.setAttribute('aria-pressed',String(windActive));
+    if(windActive){
+      document.querySelectorAll('#tl-quiet [data-tlayer]').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-pressed','false')});
+      const p=document.querySelector('#tl-quiet .themeLayerExplain p');if(p)p.textContent=windText;
+    }
+  }
+  function setWindLayer(on){
+    if(windActive===!!on)return;
+    windActive=!!on;windLayout.classList.toggle('windMode',windActive);
+    windSection.querySelectorAll('#ts-quiet button').forEach(b=>{b.disabled=windActive;b.title=windActive?'Ветровая модель не разделяет существующее и проектное состояния':''});
+    if(windActive){
+      windFrame=document.createElement('iframe');windFrame.id='quietWindMap';windFrame.title='Модель ветровых условий';
+      windFrame.setAttribute('sandbox','allow-scripts allow-downloads allow-popups');
+      windFrame.src='./tourism/windsim.html?v=20261221-integrated';windLayout.append(windFrame);
+      document.getElementById('tf-quiet').textContent='Ветровая модель: расчетная сетка 25 м (обзор) и 3 м (при приближении); без калибровки по наблюдениям.';
+      updateWindButton();
+    }else{
+      windFrame?.remove();windFrame=null;
+      updateWindButton();requestAnimationFrame(()=>{if(themeActive==='quiet'&&document.getElementById('tm-quiet').offsetWidth)resize()});
+    }
+  }
+  const beforeWindSetup=setupThemeControls;
+  setupThemeControls=function(k){
+    beforeWindSetup(k);if(k!=='quiet')return;
+    const controls=document.getElementById('tl-quiet');
+    if(!controls)return;
+    const b=document.createElement('button');b.type='button';b.id=windId;b.textContent='Ветровые условия';
+    b.onclick=()=>{if(windActive){setWindLayer(false);applyTheme('quiet')}else setWindLayer(true)};
+    const explain=controls.querySelector('.themeLayerExplain');controls.insertBefore(b,explain);updateWindButton();
+  };
+  const beforeWindApply=applyTheme;
+  applyTheme=function(k){if(windActive)setWindLayer(false);return beforeWindApply(k)};
+  const beforeWindOpen=openTheme;
+  openTheme=function(k){if(windActive)setWindLayer(false);return beforeWindOpen(k)};
+  const beforeWindDocs=showDocumentation;
+  showDocumentation=function(on){if(windActive)setWindLayer(false);return beforeWindDocs(on)};
   const hash=location.hash.slice(1);
   if(hash==='indicators-urbanomy'){navigate('indicators');openUrbanomy()}
   else if(hash==='green-blue-framework'){lastTheme='garden';setPage('indicators')}
