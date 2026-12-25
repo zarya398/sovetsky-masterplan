@@ -1,0 +1,31 @@
+{
+  "title": "Итоговая презентация мастер-плана",
+  "desc": "Концепция, три направления развития, результаты моделирования, экономика и цифровой мастер-план. 23 декабря 2026 г.",
+  "slides": [
+    "presentations/final-slides/01.webp",
+    "presentations/final-slides/02.webp",
+    "presentations/final-slides/03.webp",
+    "presentations/final-slides/04.webp",
+    "presentations/final-slides/05.webp",
+    "presentations/final-slides/06.webp",
+    "presentations/final-slides/07.webp",
+    "presentations/final-slides/08.webp",
+    "presentations/final-slides/09.webp",
+    "presentations/final-slides/10.webp",
+    "presentations/final-slides/11.webp",
+    "presentations/final-slides/12.webp",
+    "presentations/final-slides/13.webp",
+    "presentations/final-slides/14.webp",
+    "presentations/final-slides/15.webp",
+    "presentations/final-slides/16.webp",
+    "presentations/final-slides/17.webp",
+    "presentations/final-slides/18.webp",
+    "presentations/final-slides/19.webp",
+    "presentations/final-slides/20.webp",
+    "presentations/final-slides/21.webp",
+    "presentations/final-slides/22.webp",
+    "presentations/final-slides/23.webp",
+    "presentations/final-slides/24.webp"
+  ],
+  "pdf": "presentations/final-masterplan-2026.pdf"
+}
